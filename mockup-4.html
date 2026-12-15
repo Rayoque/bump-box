@@ -1,0 +1,4514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF5EC" />
+  <title>Bump Box — Blueberry Moonmilk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFF5EC;
+      --bg-deep: #F8ECE0;
+      --card: #FFFCF7;
+      --card-pearl: rgba(255, 252, 247, 0.86);
+      --primary: #405E96;
+      --primary-deep: #2F4878;
+      --primary-soft: rgba(64, 94, 150, 0.09);
+      --primary-glow: rgba(64, 94, 150, 0.18);
+      --accent: #CC718B;
+      --accent-soft: rgba(204, 113, 139, 0.12);
+      --gold: #D5A55B;
+      --gold-hairline: rgba(213, 165, 91, 0.34);
+      --gold-soft: rgba(213, 165, 91, 0.13);
+      --ink: #30394E;
+      --ink-muted: #656E84;
+      --ink-subtle: #8C94A8;
+      --pearl-shadow: 0 12px 34px -16px rgba(48, 57, 78, 0.14), 0 2px 8px -2px rgba(213, 165, 91, 0.14);
+      --card-shadow: 0 10px 30px -18px rgba(48, 57, 78, 0.15), 0 1px 3px rgba(48, 57, 78, 0.04);
+      --card-shadow-hover: 0 18px 40px -18px rgba(64, 94, 150, 0.22), 0 2px 10px rgba(213, 165, 91, 0.16);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(64rem 42rem at 14% -8%, rgba(255, 255, 255, 0.85), transparent 62%),
+        radial-gradient(52rem 36rem at 88% 6%, rgba(204, 113, 139, 0.09), transparent 60%),
+        radial-gradient(46rem 46rem at 52% 28%, rgba(64, 94, 150, 0.065), transparent 65%),
+        radial-gradient(50rem 36rem at 15% 88%, rgba(213, 165, 91, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: clip;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 72px;
+      }
+    }
+
+    /* Subtle editorial paper grain overlay */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Milk-swirl page transition veil */
+    .milk-swirl-veil {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 80;
+      opacity: 0;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255, 252, 247, 0.96), rgba(255, 245, 236, 0.88) 52%, rgba(64, 94, 150, 0.08) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transform: scale(1.03);
+      transition: opacity 0.36s var(--ease-out-expo), transform 0.44s var(--ease-out-expo);
+    }
+
+    .milk-swirl-veil.is-swirling {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    /* Top Editorial Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px) saturate(1.2);
+      -webkit-backdrop-filter: blur(16px) saturate(1.2);
+      background: rgba(255, 245, 236, 0.78);
+      border-bottom: 1px solid rgba(213, 165, 91, 0.22);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .topbar-inner {
+        padding: 14px 32px;
+      }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+    }
+
+    .brand-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #FFFFFF, #F5EBDD);
+      border: 1px solid var(--gold-hairline);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(64, 94, 150, 0.12), inset 0 1px 2px #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Desktop Segmented View Switcher */
+    .view-switcher {
+      display: none;
+      background: rgba(255, 252, 247, 0.85);
+      border: 1px solid var(--gold-hairline);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      box-shadow: inset 0 1px 2px rgba(48, 57, 78, 0.04);
+    }
+
+    @media (min-width: 768px) {
+      .view-switcher {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+    }
+
+    .view-tab {
+      position: relative;
+      border: 0;
+      background: transparent;
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .view-tab:hover {
+      color: var(--ink);
+    }
+
+    .view-tab[aria-selected="true"] {
+      background: linear-gradient(180deg, #FFFFFF, #FAF3E8);
+      color: var(--primary);
+      box-shadow: 0 3px 12px rgba(64, 94, 150, 0.12), 0 0 0 1px rgba(213, 165, 91, 0.28);
+    }
+
+    .order-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(204, 113, 139, 0.22);
+      display: inline-block;
+      transition: transform 0.3s var(--ease-spring), opacity 0.3s ease;
+    }
+
+    .order-dot.is-hidden {
+      opacity: 0;
+      transform: scale(0);
+      width: 0;
+      margin: 0;
+    }
+
+    /* Topbar Box Button */
+    .box-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(64, 94, 150, 0.2);
+      background: linear-gradient(180deg, #FFFFFF, #FBF4EB);
+      color: var(--ink);
+      padding: 8px 14px 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 4px 14px -4px rgba(64, 94, 150, 0.16), inset 0 1px 0 #fff;
+      transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease, border-color 0.22s ease;
+      min-height: 40px;
+    }
+
+    .box-trigger:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+      box-shadow: 0 8px 20px -6px rgba(64, 94, 150, 0.24);
+    }
+
+    .box-trigger:active {
+      transform: scale(0.97);
+    }
+
+    .box-count-pill {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: #FFFCF7;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      transition: transform 0.3s var(--ease-spring);
+    }
+
+    .box-count-pill.bump {
+      transform: scale(1.26);
+    }
+
+    /* Main Layout Container */
+    .shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 18px 36px;
+    }
+
+    @media (min-width: 768px) {
+      .shell {
+        padding: 32px 32px 56px;
+      }
+    }
+
+    .view-panel {
+      display: block;
+      animation: gentleFadeIn 0.45s var(--ease-out-expo);
+    }
+
+    .view-panel[hidden] {
+      display: none;
+    }
+
+    @keyframes gentleFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Editorial Morning Ritual Hero */
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 16px 0 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .hero {
+        padding: 24px 0 38px;
+      }
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: rgba(255, 252, 247, 0.78);
+      border: 1px solid var(--gold-hairline);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px -6px rgba(213, 165, 91, 0.25);
+    }
+
+    .hero-eyebrow .star-glyph {
+      color: var(--gold);
+      font-size: 0.85em;
+    }
+
+    .hero-stage {
+      position: relative;
+      width: min(300px, 80vw);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      margin: 4px auto 20px;
+    }
+
+    @media (min-width: 768px) {
+      .hero-stage {
+        width: 336px;
+        margin: 6px auto 24px;
+      }
+    }
+
+    .hero-medallion {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 250, 243, 0.94) 55%, rgba(242, 234, 245, 0.65) 100%);
+      box-shadow:
+        0 24px 60px -24px rgba(64, 94, 150, 0.26),
+        0 8px 26px -10px rgba(213, 165, 91, 0.25),
+        inset 0 2px 14px rgba(255, 255, 255, 0.95),
+        0 0 0 1px rgba(213, 165, 91, 0.34);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      border: 0;
+      padding: 0;
+      transition: transform 0.45s var(--ease-out-expo), box-shadow 0.45s ease;
+    }
+
+    .hero-medallion:hover {
+      transform: scale(1.018);
+      box-shadow:
+        0 28px 66px -22px rgba(64, 94, 150, 0.32),
+        0 10px 30px -10px rgba(213, 165, 91, 0.32),
+        inset 0 2px 18px rgba(255, 255, 255, 1),
+        0 0 0 1px rgba(213, 165, 91, 0.5);
+    }
+
+    .hero-medallion svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Gentle Celestial Animations inside Hero SVG */
+    @media (prefers-reduced-motion: no-preference) {
+      .orbit-slow {
+        transform-origin: 180px 180px;
+        animation: slowSpin 78s linear infinite;
+      }
+      .float-planet-1 {
+        animation: floatBob 5.8s ease-in-out infinite;
+      }
+      .float-planet-2 {
+        animation: floatBob 6.8s ease-in-out -1.9s infinite;
+      }
+      .float-planet-3 {
+        animation: floatBob 6.2s ease-in-out -3.4s infinite;
+      }
+      .twinkle-star {
+        animation: starTwinkle 4.2s ease-in-out infinite;
+      }
+      .twinkle-star-2 {
+        animation: starTwinkle 5.1s ease-in-out -2.1s infinite;
+      }
+      .crescent-breath {
+        transform-origin: 175px 186px;
+        animation: crescentGlow 7s ease-in-out infinite;
+      }
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    @keyframes crescentGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    /* Desktop Margin Peeking Stickers around the Hero */
+    .margin-sticker {
+      display: none;
+    }
+
+    @media (min-width: 860px) {
+      .margin-sticker {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        width: 72px;
+        height: 72px;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        transition: transform 0.35s var(--ease-spring), filter 0.3s ease;
+        filter: drop-shadow(0 8px 14px rgba(48, 57, 78, 0.14));
+      }
+      .margin-sticker:hover {
+        transform: scale(1.14) rotate(0deg) !important;
+        filter: drop-shadow(0 12px 18px rgba(64, 94, 150, 0.22));
+      }
+      .margin-sticker-left {
+        left: -124px;
+        top: 64px;
+        transform: rotate(-11deg);
+      }
+      .margin-sticker-right {
+        right: -120px;
+        bottom: 42px;
+        transform: rotate(10deg);
+      }
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.15rem, 6vw, 3.25rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin: 0 0 10px;
+      max-width: 18ch;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .hero-microcopy {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.12rem, 3.2vw, 1.38rem);
+      color: var(--ink-muted);
+      margin: 0 0 6px;
+      max-width: 36ch;
+    }
+
+    .hero-parfait-hint {
+      font-size: 0.76rem;
+      color: var(--ink-subtle);
+      letter-spacing: 0.03em;
+      margin: 0;
+    }
+
+    /* Hairline Editorial Divider */
+    .star-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 10px auto 26px;
+      max-width: 440px;
+      color: var(--gold);
+      font-size: 0.75rem;
+    }
+
+    .star-divider::before,
+    .star-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-hairline), transparent);
+    }
+
+    /* Floating Nutrient Constellation Badges */
+    .constellation-section {
+      margin: 6px auto 34px;
+      text-align: center;
+    }
+
+    .section-kicker {
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      font-weight: 600;
+      margin: 0 0 14px;
+    }
+
+    .constellation-bar {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 640px) {
+      .constellation-bar {
+        gap: 14px;
+      }
+      .constellation-bar::before {
+        content: '';
+        position: absolute;
+        left: 12%;
+        right: 12%;
+        top: 50%;
+        height: 1px;
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(213, 165, 91, 0.55) 0 4px,
+          transparent 4px 10px
+        );
+        z-index: 0;
+      }
+    }
+
+    .nutrient-pill {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 250, 243, 0.92));
+      border: 1px solid var(--gold-hairline);
+      box-shadow: 0 8px 20px -12px rgba(64, 94, 150, 0.2), inset 0 1px 0 #FFFFFF;
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+      min-height: 44px;
+      transition: transform 0.28s var(--ease-spring), border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    }
+
+    .nutrient-pill:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      box-shadow: 0 12px 26px -12px rgba(64, 94, 150, 0.28), 0 0 0 3px rgba(213, 165, 91, 0.12);
+    }
+
+    .nutrient-pill.is-filtering {
+      background: var(--primary);
+      color: #FFFCF7;
+      border-color: var(--primary);
+      box-shadow: 0 10px 24px -10px rgba(64, 94, 150, 0.48);
+    }
+
+    .nutrient-pill.is-filtering .nutrient-sub {
+      color: rgba(255, 252, 247, 0.78);
+    }
+
+    .nutrient-star {
+      width: 18px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .nutrient-sub {
+      font-size: 0.71rem;
+      font-weight: 500;
+      color: var(--ink-subtle);
+      display: none;
+    }
+
+    @media (min-width: 520px) {
+      .nutrient-sub {
+        display: inline;
+      }
+    }
+
+    /* Tea Crew Collectible Sticker Tray */
+    .sticker-tray-card {
+      position: relative;
+      background: linear-gradient(160deg, rgba(255, 252, 247, 0.95), rgba(255, 248, 240, 0.88));
+      border: 1px solid var(--gold-hairline);
+      border-radius: var(--radius-xl);
+      padding: 20px 18px 18px;
+      margin: 0 auto 36px;
+      max-width: 820px;
+      box-shadow: var(--pearl-shadow);
+    }
+
+    @media (min-width: 768px) {
+      .sticker-tray-card {
+        padding: 24px 28px 22px;
+      }
+    }
+
+    .sticker-tray-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 14px;
+      margin-bottom: 14px;
+    }
+
+    .sticker-tray-title {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sticker-tray-hint {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .sticker-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .sticker-row {
+        gap: 14px;
+      }
+    }
+
+    .sticker-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 6px 8px;
+      border-radius: 18px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.56);
+      transition: transform 0.28s var(--ease-spring), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .sticker-btn:hover {
+      transform: translateY(-3px) rotate(-1.5deg);
+      background: #FFFFFF;
+      border-color: var(--gold-hairline);
+      box-shadow: 0 10px 20px -12px rgba(48, 57, 78, 0.2);
+    }
+
+    .sticker-btn.is-active {
+      background: #FFFFFF;
+      border-color: var(--accent);
+      box-shadow: 0 10px 24px -12px rgba(204, 113, 139, 0.35), 0 0 0 3px rgba(204, 113, 139, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .sticker-art {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 5px 8px rgba(48, 57, 78, 0.13));
+      transition: transform 0.3s var(--ease-spring);
+    }
+
+    @media (min-width: 560px) {
+      .sticker-art {
+        width: 62px;
+        height: 62px;
+      }
+    }
+
+    .sticker-btn:active .sticker-art {
+      transform: scale(0.9);
+    }
+
+    .sticker-name {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .sticker-stamp-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.2s ease, transform 0.28s var(--ease-spring);
+    }
+
+    .sticker-btn.is-active .sticker-stamp-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Affectionate Note Ribbon */
+    .sticker-note-ribbon {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.92), rgba(255, 246, 249, 0.85));
+      border: 1px dashed rgba(204, 113, 139, 0.42);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      min-height: 52px;
+    }
+
+    .sticker-note-copy {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--ink);
+      line-height: 1.4;
+      flex: 1 1 240px;
+    }
+
+    .sticker-note-copy strong {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .sticker-mode-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Journal Section Header & Filters */
+    .journal-controls {
+      margin-bottom: 24px;
+    }
+
+    .journal-heading-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .journal-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 4.5vw, 2.25rem);
+      font-weight: 500;
+      margin: 0;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .journal-count {
+      font-size: 0.78rem;
+      color: var(--ink-subtle);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-rail {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .filter-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      flex-shrink: 0;
+      margin-right: 4px;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      border: 1px solid rgba(48, 57, 78, 0.11);
+      background: rgba(255, 252, 247, 0.85);
+      color: var(--ink-muted);
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 500;
+      min-height: 36px;
+      transition: all 0.2s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--gold);
+      color: var(--ink);
+      background: #FFFFFF;
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFCF7;
+      box-shadow: 0 6px 16px -8px rgba(64, 94, 150, 0.5);
+    }
+
+    .chip-mood[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px -8px rgba(204, 113, 139, 0.5);
+    }
+
+    .active-nutrient-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      border: 1px solid rgba(64, 94, 150, 0.2);
+      font-size: 0.79rem;
+      color: var(--primary-deep);
+      font-weight: 600;
+    }
+
+    .active-nutrient-banner[hidden] {
+      display: none;
+    }
+
+    .clear-filter-btn {
+      border: 0;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--primary);
+      border-radius: var(--radius-pill);
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* Scrapbook Food Journal Grid */
+    .meal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 720px) {
+      .meal-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px;
+      }
+    }
+
+    .meal-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--gold-hairline);
+      border-radius: var(--radius-xl);
+      padding: 22px 20px 20px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.34s var(--ease-out-expo), box-shadow 0.34s ease, border-color 0.25s ease;
+    }
+
+    .meal-card::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: calc(var(--radius-xl) - 5px);
+      border: 1px solid rgba(213, 165, 91, 0.12);
+      pointer-events: none;
+    }
+
+    .meal-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--card-shadow-hover);
+      border-color: rgba(213, 165, 91, 0.56);
+    }
+
+    .meal-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .meal-art-frame {
+      width: 98px;
+      height: 74px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #FFF7EE, #F8EFF7);
+      border: 1px solid rgba(213, 165, 91, 0.24);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .meal-art-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .meal-meta-col {
+      flex: 1;
+      min-width: 0;
+      padding-right: 40px;
+    }
+
+    .meal-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+
+    .meal-kicker .dot {
+      color: var(--gold);
+    }
+
+    .meal-title-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      font-family: var(--font-serif);
+      font-size: 1.46rem;
+      font-weight: 600;
+      line-height: 1.14;
+      color: var(--ink);
+      display: block;
+      width: 100%;
+      transition: color 0.2s ease;
+    }
+
+    .meal-title-btn:hover {
+      color: var(--primary);
+    }
+
+    /* Scrapbook Corner Sticker Stamp */
+    .card-stamp-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 2;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px dashed rgba(213, 165, 91, 0.45);
+      background: rgba(255, 250, 243, 0.8);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      transition: transform 0.3s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .card-stamp-btn:hover {
+      transform: scale(1.1) rotate(-6deg);
+      border-color: var(--accent);
+      background: #FFFFFF;
+    }
+
+    .card-stamp-btn.is-stamped {
+      border-style: solid;
+      border-color: transparent;
+      background: transparent;
+      filter: drop-shadow(0 5px 8px rgba(48, 57, 78, 0.16));
+      transform: rotate(7deg);
+    }
+
+    .card-stamp-btn.is-stamped:hover {
+      transform: scale(1.15) rotate(0deg);
+    }
+
+    .card-stamp-btn.stamp-pop {
+      animation: stampPop 0.42s var(--ease-spring);
+    }
+
+    @keyframes stampPop {
+      0% { transform: scale(1.5) rotate(-16deg); }
+      60% { transform: scale(0.92) rotate(10deg); }
+      100% { transform: scale(1) rotate(7deg); }
+    }
+
+    .stamp-placeholder {
+      font-size: 0.65rem;
+      color: var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      gap: 1px;
+    }
+
+    .meal-desc {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .meal-nutrients {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-nutrient {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--primary-deep);
+      background: var(--primary-soft);
+      border: 1px solid rgba(64, 94, 150, 0.14);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .mini-nutrient:hover {
+      background: rgba(64, 94, 150, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .mini-nutrient .spark {
+      color: var(--gold);
+    }
+
+    .meal-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid rgba(213, 165, 91, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .read-recipe-link {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.81rem;
+      font-weight: 600;
+      padding: 8px 4px;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s ease;
+    }
+
+    .read-recipe-link:hover {
+      color: var(--primary);
+    }
+
+    .add-box-btn {
+      border: 1px solid rgba(64, 94, 150, 0.24);
+      background: linear-gradient(180deg, #FFFFFF, #FBF4EB);
+      color: var(--primary);
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.81rem;
+      font-weight: 700;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.24s var(--ease-spring);
+    }
+
+    .add-box-btn:hover {
+      background: var(--primary);
+      color: #FFFCF7;
+      border-color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -8px rgba(64, 94, 150, 0.5);
+    }
+
+    .add-box-btn.in-box {
+      background: var(--primary);
+      color: #FFFCF7;
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px -8px rgba(64, 94, 150, 0.45);
+    }
+
+    .empty-journal {
+      text-align: center;
+      padding: 48px 24px;
+      background: var(--card);
+      border: 1px dashed var(--gold-hairline);
+      border-radius: var(--radius-xl);
+      grid-column: 1 / -1;
+    }
+
+    .empty-journal h3 {
+      font-family: var(--font-serif);
+      font-size: 1.6rem;
+      margin: 0 0 8px;
+      font-weight: 500;
+    }
+
+    .empty-journal p {
+      margin: 0 0 18px;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+
+    /* ======================================================
+       TANNEN'S KITCHEN VIEW
+    ====================================================== */
+    .kitchen-hero {
+      text-align: center;
+      max-width: 620px;
+      margin: 6px auto 28px;
+    }
+
+    .kitchen-hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5.5vw, 2.85rem);
+      font-weight: 500;
+      margin: 8px 0 8px;
+      line-height: 1.08;
+    }
+
+    .kitchen-hero p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+    }
+
+    .kitchen-status-banner {
+      background: linear-gradient(125deg, rgba(255, 252, 247, 0.96), rgba(244, 247, 253, 0.92));
+      border: 1px solid rgba(64, 94, 150, 0.2);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .status-note-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1 1 280px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 6px;
+    }
+
+    .status-badge.sent {
+      background: rgba(204, 113, 139, 0.14);
+      color: #A64865;
+    }
+
+    .lauren-note-quote {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.24rem;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .kitchen-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 820px) {
+      .kitchen-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 28px;
+      }
+    }
+
+    .kitchen-panel {
+      background: var(--card);
+      border: 1px solid var(--gold-hairline);
+      border-radius: var(--radius-xl);
+      padding: 22px 20px;
+      box-shadow: var(--card-shadow);
+    }
+
+    @media (min-width: 768px) {
+      .kitchen-panel {
+        padding: 26px 24px;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(213, 165, 91, 0.22);
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-family: var(--font-serif);
+      font-size: 1.62rem;
+      font-weight: 600;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .panel-meta {
+      font-size: 0.76rem;
+      color: var(--ink-subtle);
+      font-weight: 600;
+    }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(213, 165, 91, 0.18);
+      background: rgba(255, 249, 242, 0.56);
+      margin-bottom: 10px;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .order-item.is-cooked {
+      background: rgba(64, 94, 150, 0.05);
+      opacity: 0.72;
+    }
+
+    .order-item.is-cooked .order-item-title {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .cook-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .order-item.is-cooked .cook-check {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .order-item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .order-item-title {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      font-weight: 600;
+      margin: 0 0 2px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .order-item-sub {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .order-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .order-sticker-mini {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 2px 4px rgba(48, 57, 78, 0.14));
+    }
+
+    .ghost-btn {
+      border: 1px solid rgba(48, 57, 78, 0.12);
+      background: #FFFFFF;
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 600;
+      min-height: 34px;
+      transition: all 0.2s ease;
+    }
+
+    .ghost-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .staples-summary {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(213, 165, 91, 0.2);
+    }
+
+    .staples-summary-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin: 0 0 10px;
+    }
+
+    .staple-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .staple-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--primary-deep);
+      background: var(--primary-soft);
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Grocery Aisles */
+    .grocery-progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .grocery-progress-track {
+      height: 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(64, 94, 150, 0.1);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .grocery-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--gold));
+      transition: width 0.4s var(--ease-out-expo);
+    }
+
+    .aisle-block {
+      margin-bottom: 18px;
+    }
+
+    .aisle-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .aisle-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .grocery-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: rgba(255, 249, 242, 0.62);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .grocery-row:hover {
+      background: #FFFFFF;
+      border-color: var(--gold-hairline);
+    }
+
+    .grocery-row input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .grocery-item-text {
+      font-size: 0.86rem;
+      color: var(--ink);
+      flex: 1;
+      transition: color 0.2s ease;
+    }
+
+    .grocery-row.is-checked .grocery-item-text {
+      text-decoration: line-through;
+      color: var(--ink-subtle);
+    }
+
+    .grocery-source {
+      font-size: 0.7rem;
+      color: var(--ink-subtle);
+      background: rgba(255, 255, 255, 0.8);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(48, 57, 78, 0.07);
+    }
+
+    .add-grocery-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(213, 165, 91, 0.2);
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid rgba(48, 57, 78, 0.15);
+      background: #FFFFFF;
+      border-radius: var(--radius-pill);
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(64, 94, 150, 0.12);
+    }
+
+    /* Mobile Bottom Tab Bar */
+    .mobile-dock {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 45;
+      background: rgba(255, 252, 247, 0.88);
+      backdrop-filter: blur(20px) saturate(1.3);
+      -webkit-backdrop-filter: blur(20px) saturate(1.3);
+      border: 1px solid rgba(213, 165, 91, 0.36);
+      border-radius: 26px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      box-shadow: 0 14px 36px -10px rgba(48, 57, 78, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    @media (min-width: 768px) {
+      .mobile-dock {
+        display: none;
+      }
+    }
+
+    .dock-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      border-radius: 20px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      min-height: 50px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .dock-btn.is-active {
+      background: rgba(64, 94, 150, 0.1);
+      color: var(--primary);
+    }
+
+    .dock-badge {
+      position: absolute;
+      top: 5px;
+      right: calc(50% - 22px);
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #FFFCF7;
+      font-size: 0.66rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    /* ======================================================
+       NATIVE <dialog> MODALS & DRAWER (Modern Web Guidance)
+    ====================================================== */
+    dialog {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--ink);
+      max-width: 100vw;
+      max-height: 100dvh;
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 0.32s;
+      transition-timing-function: var(--ease-out-expo);
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      dialog {
+        transform: translateY(16px) scale(0.97);
+      }
+      dialog.drawer-dialog {
+        transform: translateX(36px);
+      }
+      @media (max-width: 639px) {
+        dialog.drawer-dialog {
+          transform: translateY(36px);
+        }
+      }
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background-color: rgba(48, 57, 78, 0);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      transition-property: background-color, backdrop-filter, display, overlay;
+      transition-duration: 0.32s;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+
+    dialog[open]:where(:not([data-closing])) {
+      opacity: 1;
+      transform: none;
+    }
+
+    @starting-style {
+      dialog[open]:where(:not([data-closing])) {
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @starting-style {
+        dialog[open]:where(:not([data-closing])) {
+          transform: translateY(16px) scale(0.97);
+        }
+        dialog.drawer-dialog[open]:where(:not([data-closing])) {
+          transform: translateX(36px);
+        }
+      }
+      @media (max-width: 639px) {
+        @starting-style {
+          dialog.drawer-dialog[open]:where(:not([data-closing])) {
+            transform: translateY(36px);
+          }
+        }
+      }
+    }
+
+    dialog[open]:where(:not([data-closing]))::backdrop {
+      background-color: rgba(34, 42, 62, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    @starting-style {
+      dialog[open]:where(:not([data-closing]))::backdrop {
+        background-color: rgba(34, 42, 62, 0);
+        backdrop-filter: blur(0px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      dialog, dialog::backdrop {
+        transition-duration: 0.1s;
+      }
+    }
+
+    /* Centered Editorial Modal */
+    .modal-dialog {
+      margin: auto;
+      width: min(560px, calc(100vw - 24px));
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: 0 28px 70px -18px rgba(34, 42, 62, 0.38), 0 0 0 1px rgba(213, 165, 91, 0.38);
+    }
+
+    .modal-dialog[open] {
+      display: flex;
+      flex-direction: column;
+      max-height: min(88dvh, 760px);
+      background: var(--card);
+    }
+
+    /* Drawer Sheet Dialog (My Box) */
+    .drawer-dialog {
+      margin: 0 0 0 auto;
+      width: min(440px, 100vw);
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+      box-shadow: -20px 0 60px -16px rgba(34, 42, 62, 0.32), 0 0 0 1px rgba(213, 165, 91, 0.34);
+    }
+
+    .drawer-dialog[open] {
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+    }
+
+    @media (max-width: 639px) {
+      .drawer-dialog {
+        margin: auto 0 0 0;
+        width: 100vw;
+        height: min(90dvh, 760px);
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      }
+    }
+
+    .dialog-header {
+      padding: 20px 22px 14px;
+      border-bottom: 1px solid rgba(213, 165, 91, 0.22);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(180deg, #FFFFFF, #FFFCF7);
+      flex-shrink: 0;
+    }
+
+    .dialog-title {
+      font-family: var(--font-serif);
+      font-size: 1.72rem;
+      font-weight: 600;
+      line-height: 1.12;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .dialog-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin: 4px 0 0;
+    }
+
+    .dialog-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(48, 57, 78, 0.12);
+      background: rgba(255, 245, 236, 0.7);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 1.1rem;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dialog-close:hover {
+      background: #FFFFFF;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .dialog-body {
+      padding: 18px 22px 24px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      flex: 1;
+    }
+
+    .dialog-footer {
+      padding: 14px 22px calc(16px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid rgba(213, 165, 91, 0.22);
+      background: rgba(255, 252, 247, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .primary-cta {
+      border: 0;
+      background: linear-gradient(135deg, var(--primary), #324C7E);
+      color: #FFFCF7;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 700;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 24px -10px rgba(64, 94, 150, 0.55);
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease, filter 0.2s ease;
+    }
+
+    .primary-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px -10px rgba(64, 94, 150, 0.65);
+      filter: brightness(1.04);
+    }
+
+    .primary-cta:active {
+      transform: scale(0.98);
+    }
+
+    .rose-cta {
+      background: linear-gradient(135deg, var(--accent), #B85975);
+      box-shadow: 0 10px 24px -10px rgba(204, 113, 139, 0.52);
+    }
+
+    /* Recipe Modal Specifics */
+    .recipe-banner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #FFF7EE, #F7EFF8);
+      border: 1px solid rgba(213, 165, 91, 0.25);
+      margin-bottom: 16px;
+    }
+
+    .recipe-banner-art {
+      width: 104px;
+      height: 76px;
+      flex-shrink: 0;
+    }
+
+    .recipe-banner-art svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .book-note-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(213, 165, 91, 0.44);
+      background: linear-gradient(135deg, #FFFDF8, #FBF2E6);
+      color: var(--ink);
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-align: left;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      margin-bottom: 12px;
+    }
+
+    .book-note-toggle:hover {
+      border-color: var(--gold);
+      box-shadow: 0 6px 18px -10px rgba(213, 165, 91, 0.45);
+    }
+
+    .book-note-chevron {
+      transition: transform 0.28s var(--ease-out-expo);
+      color: var(--gold);
+    }
+
+    .book-note-toggle[aria-expanded="true"] .book-note-chevron {
+      transform: rotate(180deg);
+    }
+
+    .book-note-panel {
+      background: linear-gradient(160deg, rgba(64, 94, 150, 0.055), rgba(213, 165, 91, 0.07));
+      border: 1px solid rgba(64, 94, 150, 0.16);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 18px;
+      font-size: 0.87rem;
+      line-height: 1.6;
+      color: var(--ink);
+      animation: gentleFadeIn 0.28s var(--ease-out-expo);
+    }
+
+    .book-note-panel[hidden] {
+      display: none;
+    }
+
+    .book-note-cite {
+      margin-top: 8px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.96rem;
+      color: var(--primary);
+    }
+
+    .recipe-section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 18px 0 10px;
+    }
+
+    .ingredient-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 7px;
+    }
+
+    .ingredient-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: rgba(255, 248, 240, 0.65);
+    }
+
+    .ingredient-item input {
+      accent-color: var(--primary);
+      width: 17px;
+      height: 17px;
+      margin: 0;
+    }
+
+    .ingredient-item input:checked + span {
+      text-decoration: line-through;
+      color: var(--ink-subtle);
+    }
+
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 11px;
+      counter-reset: step;
+    }
+
+    .steps-list li {
+      counter-increment: step;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.88rem;
+      line-height: 1.56;
+    }
+
+    .steps-list li::before {
+      content: counter(step);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-hairline);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.94rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .recipe-sticker-picker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 15px;
+      background: rgba(255, 245, 236, 0.6);
+      border: 1px solid rgba(213, 165, 91, 0.22);
+      margin-bottom: 14px;
+    }
+
+    .recipe-sticker-picker-label {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .mini-sticker-strip {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-sticker-opt {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.75);
+      display: grid;
+      place-items: center;
+      padding: 2px;
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
+    }
+
+    .mini-sticker-opt:hover {
+      transform: scale(1.12);
+    }
+
+    .mini-sticker-opt.is-picked {
+      border-color: var(--accent);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(204, 113, 139, 0.22);
+    }
+
+    /* Nutrient Companion Modal Specifics */
+    .companion-card {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(64, 94, 150, 0.06), rgba(213, 165, 91, 0.08));
+      border: 1px solid var(--gold-hairline);
+      margin-bottom: 16px;
+    }
+
+    .companion-card p {
+      margin: 0 0 10px;
+      font-size: 0.91rem;
+      line-height: 1.62;
+    }
+
+    .companion-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .companion-dishes {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .companion-dish-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(213, 165, 91, 0.28);
+      background: #FFFFFF;
+      text-align: left;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .companion-dish-btn:hover {
+      border-color: var(--primary);
+      transform: translateX(2px);
+    }
+
+    /* My Box Drawer Specifics */
+    .box-item-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: rgba(255, 246, 238, 0.72);
+      border: 1px solid rgba(213, 165, 91, 0.22);
+      margin-bottom: 10px;
+    }
+
+    .box-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .box-item-name {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.15;
+      margin: 0 0 2px;
+    }
+
+    .box-item-meta {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid rgba(48, 57, 78, 0.12);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(64, 94, 150, 0.08);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .qty-btn:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .qty-val {
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    .staple-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .staple-toggle {
+      border: 1px solid rgba(48, 57, 78, 0.14);
+      background: #FFFFFF;
+      color: var(--ink-muted);
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .staple-toggle[aria-pressed="true"] {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-deep);
+    }
+
+    .note-textarea {
+      width: 100%;
+      border: 1px solid rgba(48, 57, 78, 0.15);
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--ink);
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .note-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(64, 94, 150, 0.12);
+    }
+
+    .quick-notes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .quick-note-chip {
+      border: 1px solid rgba(204, 113, 139, 0.3);
+      background: rgba(204, 113, 139, 0.07);
+      color: #96455E;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .quick-note-chip:hover {
+      background: rgba(204, 113, 139, 0.16);
+    }
+
+    .sent-banner {
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(64, 94, 150, 0.09), rgba(204, 113, 139, 0.12));
+      border: 1px solid rgba(213, 165, 91, 0.44);
+      text-align: center;
+      margin-bottom: 16px;
+      animation: gentleFadeIn 0.35s var(--ease-out-expo);
+    }
+
+    .sent-banner[hidden] {
+      display: none;
+    }
+
+    .sent-banner h3 {
+      font-family: var(--font-serif);
+      font-size: 1.42rem;
+      margin: 0 0 4px;
+      color: var(--primary-deep);
+    }
+
+    .sent-banner p {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin: 0 0 12px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(18px);
+      z-index: 95;
+      background: rgba(48, 57, 78, 0.94);
+      color: #FFFCF7;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px -8px rgba(34, 42, 62, 0.42);
+      border: 1px solid rgba(213, 165, 91, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease, transform 0.32s var(--ease-spring);
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 768px) {
+      .toast {
+        bottom: 28px;
+      }
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Editorial Footer */
+    .editorial-footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(213, 165, 91, 0.24);
+      text-align: center;
+      color: var(--ink-subtle);
+      font-size: 0.78rem;
+    }
+
+    .editorial-footer em {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div id="milkSwirlVeil" class="milk-swirl-veil" aria-hidden="true"></div>
+
+  <!-- Top Editorial Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" id="brandHomeBtn" aria-label="Bump Box Blueberry Moonmilk home">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M15.8 4.4A7.6 7.6 0 1 0 19.6 15a6.2 6.2 0 1 1-3.8-10.6Z" fill="#FFFDF9" stroke="#D5A55B" stroke-width="1.2"/>
+            <circle cx="15.8" cy="10.2" r="2.6" fill="#405E96"/>
+            <circle cx="14.9" cy="9.4" r="0.7" fill="#FFFFFF" opacity="0.85"/>
+            <path d="M18.6 5.4l.45 1.15 1.15.45-1.15.45-.45 1.15-.45-1.15-1.15-.45 1.15-.45.45-1.15Z" fill="#D5A55B"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Bump Box</span>
+          <span class="brand-sub">Blueberry Moonmilk</span>
+        </span>
+      </button>
+
+      <nav class="view-switcher" role="tablist" aria-label="Journal and Kitchen views">
+        <button type="button" class="view-tab" role="tab" id="tabLauren" aria-selected="true" data-view="lauren">
+          <span>Lauren's Journal</span>
+        </button>
+        <button type="button" class="view-tab" role="tab" id="tabTannen" aria-selected="false" data-view="tannen">
+          <span>Tannen's Kitchen</span>
+          <span class="order-dot is-hidden" id="desktopOrderDot" aria-hidden="true"></span>
+        </button>
+      </nav>
+
+      <button type="button" class="box-trigger" id="openBoxBtn" aria-label="Open My Box journal drawer">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.5 12 5l8 4.5v8.5a2 2 0 0 1-1.1 1.8l-6.9 3.2-6.9-3.2A2 2 0 0 1 4 18V9.5Z"/>
+          <path d="M4 9.5 12 14l8-4.5"/>
+          <path d="M12 14v9"/>
+        </svg>
+        <span>My Box</span>
+        <span class="box-count-pill" id="headerBoxCount">2</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- ==================== VIEW 1: LAUREN'S JOURNAL ==================== -->
+    <section id="view-lauren" class="view-panel" aria-label="Lauren's Food Journal">
+      <!-- Circular Morning Ritual Hero -->
+      <header class="hero">
+        <div class="hero-eyebrow">
+          <span class="star-glyph" aria-hidden="true">✦</span>
+          <span>Morning Ritual · For Lauren &amp; Baby</span>
+          <span class="star-glyph" aria-hidden="true">✦</span>
+        </div>
+
+        <div class="hero-stage">
+          <!-- Margin-peeking Tea Crew stickers on desktop -->
+          <button type="button" class="margin-sticker margin-sticker-left" data-sticker-pick="kitty" aria-label="Tap Pink Kitty for a sweet note" title="Tap Pink Kitty"></button>
+          <button type="button" class="margin-sticker margin-sticker-right" data-sticker-pick="sloth" aria-label="Tap Gray Sloth for a sweet note" title="Tap Gray Sloth"></button>
+
+          <!-- Centerpiece Medallion: Cocojune Crescent & Blueberry Planets -->
+          <button type="button" class="hero-medallion" id="heroParfaitTrigger" aria-label="Open Cocojune, Blueberry and Clover A2 Protein Parfait recipe">
+            <svg viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A creamy crescent of Cocojune yogurt surrounded by luminous blueberry planets, pearlescent highlights, and golden constellation star maps">
+              <defs>
+                <!-- Soft pearlescent interior aura -->
+                <radialGradient id="moonAura" cx="46%" cy="42%" r="54%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+                  <stop offset="56%" stop-color="#FFF7EE" stop-opacity="0.65"/>
+                  <stop offset="85%" stop-color="#E7ECF8" stop-opacity="0.48"/>
+                  <stop offset="100%" stop-color="#F7E4EA" stop-opacity="0.22"/>
+                </radialGradient>
+
+                <!-- Cocojune creamy crescent gradient -->
+                <linearGradient id="cocojuneCream" x1="88" y1="74" x2="256" y2="274" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="48%" stop-color="#FFFDF8"/>
+                  <stop offset="82%" stop-color="#F6EBDF"/>
+                  <stop offset="100%" stop-color="#EBDCF0" stop-opacity="0.92"/>
+                </linearGradient>
+
+                <!-- Pearlescent swirl sheen inside yogurt -->
+                <linearGradient id="pearlRibbon" x1="100" y1="115" x2="225" y2="255" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+                  <stop offset="55%" stop-color="#F8EDF4" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#E1E9F8" stop-opacity="0.35"/>
+                </linearGradient>
+
+                <!-- Luminous Blueberry Planet Gradients -->
+                <radialGradient id="berryHero" cx="34%" cy="30%" r="68%">
+                  <stop offset="0%" stop-color="#89A8DF"/>
+                  <stop offset="40%" stop-color="#405E96"/>
+                  <stop offset="82%" stop-color="#283E6B"/>
+                  <stop offset="100%" stop-color="#1D2D50"/>
+                </radialGradient>
+
+                <radialGradient id="berryRose" cx="32%" cy="28%" r="70%">
+                  <stop offset="0%" stop-color="#9CB4E6"/>
+                  <stop offset="45%" stop-color="#4E6CA6"/>
+                  <stop offset="85%" stop-color="#314877"/>
+                  <stop offset="100%" stop-color="#233459"/>
+                </radialGradient>
+
+                <radialGradient id="berrySmall" cx="34%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#A5BBE8"/>
+                  <stop offset="50%" stop-color="#45659E"/>
+                  <stop offset="100%" stop-color="#283D68"/>
+                </radialGradient>
+
+                <!-- Soft drop shadow for crescent -->
+                <filter id="crescentShadow" x="-16%" y="-16%" width="136%" height="136%">
+                  <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#405E96" flood-opacity="0.16"/>
+                </filter>
+
+                <filter id="berryGlow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#405E96" flood-opacity="0.28"/>
+                </filter>
+              </defs>
+
+              <!-- Background celestial aura -->
+              <circle cx="180" cy="180" r="168" fill="url(#moonAura)"/>
+
+              <!-- Hairline starlight gold orbital rings & celestial ticks -->
+              <g class="orbit-slow" opacity="0.72">
+                <circle cx="180" cy="180" r="154" stroke="#D5A55B" stroke-width="0.9" stroke-dasharray="2 7"/>
+                <circle cx="180" cy="180" r="136" stroke="#D5A55B" stroke-width="0.75" opacity="0.55"/>
+                <circle cx="180" cy="180" r="112" stroke="#405E96" stroke-width="0.6" stroke-dasharray="1 6" opacity="0.35"/>
+                <!-- Subtle degree markers -->
+                <line x1="180" y1="22" x2="180" y2="30" stroke="#D5A55B" stroke-width="1"/>
+                <line x1="180" y1="330" x2="180" y2="338" stroke="#D5A55B" stroke-width="1"/>
+                <line x1="22" y1="180" x2="30" y2="180" stroke="#D5A55B" stroke-width="1"/>
+                <line x1="330" y1="180" x2="338" y2="180" stroke="#D5A55B" stroke-width="1"/>
+              </g>
+
+              <!-- Miniature Golden Constellation Star Map Lines -->
+              <g stroke="#D5A55B" stroke-width="0.95" stroke-dasharray="2.5 3.5" opacity="0.75">
+                <path d="M98 78 L156 58 L234 94 L276 154 L256 236 L192 276"/>
+                <path d="M234 94 L204 148 L276 154"/>
+                <path d="M74 226 L108 268 L192 276"/>
+              </g>
+
+              <!-- Creamy Crescent of Cocojune Yogurt -->
+              <g class="crescent-breath" filter="url(#crescentShadow)">
+                <!-- Main sculpted yogurt crescent -->
+                <path d="M214 82
+                         C144 76, 86 128, 86 196
+                         C86 258, 136 302, 200 298
+                         C244 295, 276 268, 286 238
+                         C260 256, 224 260, 192 246
+                         C150 227, 134 176, 156 134
+                         C168 110, 190 92, 214 82 Z"
+                      fill="url(#cocojuneCream)"
+                      stroke="#FFFFFF"
+                      stroke-width="2.2"/>
+
+                <!-- Creamy swirled yogurt folds & pearlescent highlights -->
+                <path d="M180 96 C138 118, 108 164, 118 214 C126 254, 166 280, 214 278 C176 270, 144 246, 136 208 C128 168, 148 122, 180 96 Z"
+                      fill="url(#pearlRibbon)"/>
+
+                <path d="M108 188 C108 150, 132 114, 168 98"
+                      stroke="#FFFFFF"
+                      stroke-width="4.5"
+                      stroke-linecap="round"
+                      opacity="0.88"/>
+
+                <path d="M126 246 C148 272, 188 285, 232 275"
+                      stroke="#FFFFFF"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      opacity="0.76"/>
+
+                <!-- Delicate rose-milk blush undertone along inner rim -->
+                <path d="M196 98 C166 116, 144 150, 148 190 C152 228, 184 254, 228 256"
+                      stroke="#CC718B"
+                      stroke-width="1.3"
+                      stroke-linecap="round"
+                      opacity="0.28"/>
+              </g>
+
+              <!-- Pearlescent A2 Milk Droplets -->
+              <g opacity="0.9">
+                <circle cx="118" cy="112" r="5.5" fill="#FFFFFF" stroke="#E8DFD5" stroke-width="0.9"/>
+                <circle cx="116.4" cy="110.4" r="1.7" fill="#FFFFFF"/>
+                <circle cx="238" cy="276" r="4.2" fill="#FFFFFF" stroke="#E8DFD5" stroke-width="0.8"/>
+                <circle cx="80" cy="166" r="3.4" fill="#FFFFFF" stroke="#D5A55B" stroke-width="0.7" opacity="0.85"/>
+              </g>
+
+              <!-- Luminous Blueberry Planet 1 (Hero Ringed Moonberry!) -->
+              <g class="float-planet-1" filter="url(#berryGlow)">
+                <!-- Back half of gold planetary ring -->
+                <ellipse cx="234" cy="144" rx="34" ry="10.5" transform="rotate(-22 234 144)" stroke="#D5A55B" stroke-width="1.5" opacity="0.85"/>
+                <circle cx="234" cy="144" r="22" fill="url(#berryHero)"/>
+                <!-- Dusty bloom halo -->
+                <circle cx="234" cy="144" r="21.2" stroke="#AFC4EE" stroke-width="1.1" opacity="0.45"/>
+                <!-- Pearlescent specular highlight -->
+                <ellipse cx="226" cy="135" rx="6.2" ry="3.8" transform="rotate(-32 226 135)" fill="#FFFFFF" opacity="0.74"/>
+                <circle cx="221" cy="143" r="1.8" fill="#FFFFFF" opacity="0.5"/>
+                <!-- Tiny blueberry star calyx crown -->
+                <path d="M244 127 l2.4 3.4 -3.8 1.2 1.8 3.2 -3.6-1.4" stroke="#22345A" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
+                <!-- Front arc of gold planetary ring -->
+                <path d="M202.8 156.6 A34 10.5 -22 0 0 265.2 131.4" stroke="#E7C27B" stroke-width="1.8" stroke-linecap="round"/>
+              </g>
+
+              <!-- Luminous Blueberry Planet 2 (Upper Constellation Berry) -->
+              <g class="float-planet-2" filter="url(#berryGlow)">
+                <circle cx="234" cy="94" r="14.5" fill="url(#berryRose)"/>
+                <ellipse cx="229" cy="88.5" rx="4.2" ry="2.5" transform="rotate(-30 229 88.5)" fill="#FFFFFF" opacity="0.72"/>
+                <path d="M242 84 l1.5 2.4 -2.4.8" stroke="#1E2F54" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>
+              </g>
+
+              <!-- Luminous Blueberry Planet 3 (Nestled near inner crescent) -->
+              <g class="float-planet-3" filter="url(#berryGlow)">
+                <circle cx="195" cy="196" r="16.5" fill="url(#berryHero)"/>
+                <circle cx="195" cy="196" r="15.8" stroke="#B6C9F0" stroke-width="0.9" opacity="0.4"/>
+                <ellipse cx="189" cy="190" rx="4.8" ry="2.8" transform="rotate(-28 189 190)" fill="#FFFFFF" opacity="0.78"/>
+                <path d="M203 185 l1.8 2.4 -2.8 1" stroke="#1F3056" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+              </g>
+
+              <!-- Luminous Blueberry Planet 4 (Right Orbit Berry) -->
+              <g class="float-planet-2" filter="url(#berryGlow)">
+                <circle cx="276" cy="154" r="10.5" fill="url(#berrySmall)"/>
+                <circle cx="272.5" cy="150.5" r="2.6" fill="#FFFFFF" opacity="0.76"/>
+              </g>
+
+              <!-- Luminous Blueberry Planet 5 (Lower Right Moonberry) -->
+              <g class="float-planet-1" filter="url(#berryGlow)">
+                <circle cx="256" cy="236" r="13" fill="url(#berryRose)"/>
+                <ellipse cx="251.5" cy="231.5" rx="3.8" ry="2.2" transform="rotate(-30 251.5 231.5)" fill="#FFFFFF" opacity="0.74"/>
+              </g>
+
+              <!-- Luminous Blueberry Planet 6 (Top Left Satellite) -->
+              <g class="float-planet-3" filter="url(#berryGlow)">
+                <circle cx="98" cy="78" r="9.5" fill="url(#berrySmall)"/>
+                <circle cx="94.8" cy="74.8" r="2.4" fill="#FFFFFF" opacity="0.8"/>
+              </g>
+
+              <!-- Luminous Blueberry Planet 7 (Bottom Left Satellite) -->
+              <g class="float-planet-2" filter="url(#berryGlow)">
+                <circle cx="74" cy="226" r="11" fill="url(#berryHero)"/>
+                <circle cx="70.5" cy="222.5" r="2.8" fill="#FFFFFF" opacity="0.74"/>
+              </g>
+
+              <!-- Rose Quartz Starlight Accent Dots -->
+              <circle cx="156" cy="58" r="3.2" fill="#CC718B"/>
+              <circle cx="204" cy="148" r="2.6" fill="#D5A55B"/>
+              <circle cx="192" cy="276" r="3" fill="#CC718B" opacity="0.85"/>
+              <circle cx="108" cy="268" r="2.4" fill="#D5A55B"/>
+              <circle cx="292" cy="198" r="2.2" fill="#CC718B" opacity="0.75"/>
+
+              <!-- Twinkling 4-Point Starlight Gold Sparkles -->
+              <g class="twinkle-star" transform="translate(156, 58)">
+                <path d="M0 -11 L2.1 -2.1 L11 0 L2.1 2.1 L0 11 L-2.1 2.1 L-11 0 L-2.1 -2.1 Z" fill="#D5A55B"/>
+              </g>
+              <g class="twinkle-star-2" transform="translate(274, 108)">
+                <path d="M0 -8 L1.6 -1.6 L8 0 L1.6 1.6 L0 8 L-1.6 1.6 L-8 0 L-1.6 -1.6 Z" fill="#D5A55B"/>
+              </g>
+              <g class="twinkle-star" transform="translate(106, 268)">
+                <path d="M0 -9 L1.8 -1.8 L9 0 L1.8 1.8 L0 9 L-1.8 1.8 L-9 0 L-1.8 -1.8 Z" fill="#D5A55B"/>
+              </g>
+              <g class="twinkle-star-2" transform="translate(188, 128)">
+                <path d="M0 -6.5 L1.3 -1.3 L6.5 0 L1.3 1.3 L0 6.5 L-1.3 1.3 L-6.5 0 L-1.3 -1.3 Z" fill="#CC718B" opacity="0.85"/>
+              </g>
+              <g class="twinkle-star" transform="translate(292, 198)">
+                <path d="M0 -6 L1.2 -1.2 L6 0 L1.2 1.2 L0 6 L-1.2 1.2 L-6 0 L-1.2 -1.2 Z" fill="#D5A55B"/>
+              </g>
+            </svg>
+          </button>
+        </div>
+
+        <h1 class="hero-title">Soft mornings, <em>sweet little</em> moments.</h1>
+        <p class="hero-microcopy">“Cocojune, blueberries, a splash of A2. Morning magic.”</p>
+        <p class="hero-parfait-hint">Tap the moonmilk crescent to open Lauren's morning parfait</p>
+      </header>
+
+      <!-- Delicate Floating Nutrient Constellation Badges -->
+      <section class="constellation-section" aria-label="Nutrient Constellation">
+        <p class="section-kicker">Nutrient Constellation · Tap a Star for Book Companion Notes</p>
+        <div class="constellation-bar" id="constellationBar">
+          <button type="button" class="nutrient-pill" data-nutrient="Choline">
+            <span class="nutrient-star" aria-hidden="true">✦</span>
+            <span>Choline</span>
+            <span class="nutrient-sub">Yolks &amp; Beef</span>
+          </button>
+          <button type="button" class="nutrient-pill" data-nutrient="Glycine">
+            <span class="nutrient-star" aria-hidden="true">✦</span>
+            <span>Glycine</span>
+            <span class="nutrient-sub">Bone Broth</span>
+          </button>
+          <button type="button" class="nutrient-pill" data-nutrient="Iron">
+            <span class="nutrient-star" aria-hidden="true">✦</span>
+            <span>Iron</span>
+            <span class="nutrient-sub">ButcherBox</span>
+          </button>
+          <button type="button" class="nutrient-pill" data-nutrient="A2 K2">
+            <span class="nutrient-star" aria-hidden="true">✦</span>
+            <span>A2 K2</span>
+            <span class="nutrient-sub">Clover &amp; Cheddar</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Tea Crew Collectible Silicone Animal Sticker Tray -->
+      <section class="sticker-tray-card" aria-label="Tea Crew Silicone Animal Sticker Tray">
+        <div class="sticker-tray-header">
+          <h2 class="sticker-tray-title">
+            <span>Tea Crew Sticker Tray</span>
+          </h2>
+          <p class="sticker-tray-hint">Tap a friend for a sweet note, then tap any meal's corner to stamp it</p>
+        </div>
+
+        <div class="sticker-row" id="stickerTrayRow"></div>
+
+        <div class="sticker-note-ribbon" id="stickerNoteRibbon" aria-live="polite">
+          <div class="sticker-note-copy" id="stickerNoteText"></div>
+          <span class="sticker-mode-tag" id="stickerModeTag">✦ Ready to stamp</span>
+        </div>
+      </section>
+
+      <div class="star-divider" aria-hidden="true">✦</div>
+
+      <!-- Scrapbook Food Journal Controls -->
+      <section class="journal-controls" aria-label="Filter Lauren's Menu">
+        <div class="journal-heading-row">
+          <h2 class="journal-heading">Lauren's Food Journal</h2>
+          <span class="journal-count" id="journalCount">8 gentle rituals</span>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-rail" role="group" aria-label="Filter by Mood">
+            <span class="filter-label">Mood</span>
+            <button type="button" class="chip chip-mood" data-mood="all" aria-pressed="true">All Cravings</button>
+            <button type="button" class="chip chip-mood" data-mood="cozy" aria-pressed="false">Cozy &amp; Brothy</button>
+            <button type="button" class="chip chip-mood" data-mood="creamy" aria-pressed="false">Creamy Comfort</button>
+            <button type="button" class="chip chip-mood" data-mood="fresh" aria-pressed="false">Soft Morning</button>
+            <button type="button" class="chip chip-mood" data-mood="hearty" aria-pressed="false">Savory &amp; Hearty</button>
+          </div>
+
+          <div class="filter-rail" role="group" aria-label="Filter by Dietary Collection">
+            <span class="filter-label">Menu</span>
+            <button type="button" class="chip chip-cat" data-cat="all" aria-pressed="true">All 8 Dishes</button>
+            <button type="button" class="chip chip-cat" data-cat="Morning" aria-pressed="false">Morning</button>
+            <button type="button" class="chip chip-cat" data-cat="ButcherBox" aria-pressed="false">ButcherBox</button>
+            <button type="button" class="chip chip-cat" data-cat="Tacos & Beef" aria-pressed="false">Tacos &amp; Beef</button>
+            <button type="button" class="chip chip-cat" data-cat="Brothy" aria-pressed="false">Brothy</button>
+            <button type="button" class="chip chip-cat" data-cat="Creamy" aria-pressed="false">Creamy</button>
+          </div>
+        </div>
+
+        <div class="active-nutrient-banner" id="activeNutrientBanner" hidden>
+          <span>✦ Showing dishes rich in <strong id="activeNutrientName"></strong></span>
+          <button type="button" class="clear-filter-btn" id="clearNutrientBtn">Clear</button>
+        </div>
+      </section>
+
+      <!-- Scrapbook Meal Cards Grid -->
+      <section class="meal-grid" id="mealGrid" aria-label="Lauren's Menu Cards"></section>
+
+      <footer class="editorial-footer">
+        <em>Blueberry Moonmilk · Crafted for Lauren &amp; Tannen's real-food rituals.</em>
+      </footer>
+    </section>
+
+    <!-- ==================== VIEW 2: TANNEN'S KITCHEN ==================== -->
+    <section id="view-tannen" class="view-panel" aria-label="Tannen's Kitchen" hidden>
+      <header class="kitchen-hero">
+        <div class="hero-eyebrow">
+          <span class="star-glyph" aria-hidden="true">✦</span>
+          <span>Shared Kitchen · Live Order &amp; Aisles</span>
+          <span class="star-glyph" aria-hidden="true">✦</span>
+        </div>
+        <h1>Tannen's Kitchen</h1>
+        <p>Everything Lauren picked for her Box, organized by recipe steps and calm grocery aisles.</p>
+      </header>
+
+      <div class="kitchen-status-banner" id="kitchenStatusBanner">
+        <div class="status-note-block">
+          <div id="kitchenLeadSticker" style="width:46px;height:46px;flex-shrink:0;"></div>
+          <div>
+            <div class="status-badge" id="kitchenOrderStateBadge">Live Box Preview</div>
+            <p class="lauren-note-quote" id="kitchenNoteQuote">“Extra cozy broth and cold blueberries please.”</p>
+          </div>
+        </div>
+        <button type="button" class="ghost-btn" id="kitchenEditBoxBtn">Edit Lauren's Box</button>
+      </div>
+
+      <div class="kitchen-grid">
+        <!-- Left Panel: Lauren's Order -->
+        <article class="kitchen-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Lauren's Order</h2>
+            <span class="panel-meta" id="kitchenPrepMeta">2 dishes</span>
+          </div>
+          <div id="kitchenOrderList"></div>
+          <div class="staples-summary">
+            <p class="staples-summary-label">Real-Food Staples Included</p>
+            <div class="staple-tags" id="kitchenStaplesList"></div>
+          </div>
+        </article>
+
+        <!-- Right Panel: Checkable Grocery Aisles -->
+        <article class="kitchen-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Grocery Aisles</h2>
+            <button type="button" class="ghost-btn" id="clearGroceryChecksBtn">Uncheck All</button>
+          </div>
+
+          <div class="grocery-progress-wrap">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:600;color:var(--ink-muted);">
+              <span>Basket Progress</span>
+              <span id="groceryProgressText">0 of 0 gathered</span>
+            </div>
+            <div class="grocery-progress-track">
+              <div class="grocery-progress-fill" id="groceryProgressFill"></div>
+            </div>
+          </div>
+
+          <div id="groceryAislesContainer"></div>
+
+          <form class="add-grocery-form" id="addGroceryForm">
+            <input type="text" class="text-input" id="customGroceryInput" placeholder="Add a quick extra (e.g. Maldon sea salt)..." aria-label="Add custom grocery item" />
+            <button type="submit" class="ghost-btn" style="padding:0 16px;min-height:40px;">+ Add</button>
+          </form>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Native-Feel Bottom Navigation Dock -->
+  <nav class="mobile-dock" aria-label="Mobile Navigation">
+    <button type="button" class="dock-btn is-active" id="dockLauren" data-view="lauren">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M16.5 4.5a7.5 7.5 0 1 0 3 11 6 6 0 1 1-3-11Z"/>
+        <path d="M18 6l.5 1.3 1.3.5-1.3.5L18 9.6l-.5-1.3-1.3-.5 1.3-.5L18 6Z" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>Journal</span>
+    </button>
+
+    <button type="button" class="dock-btn" id="dockBox">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9.5 12 5l8 4.5v8.5a2 2 0 0 1-1.1 1.8l-6.9 3.2-6.9-3.2A2 2 0 0 1 4 18V9.5Z"/>
+        <path d="M4 9.5 12 14l8-4.5"/>
+        <path d="M12 14v9"/>
+      </svg>
+      <span>My Box</span>
+      <span class="dock-badge" id="dockBoxCount">2</span>
+    </button>
+
+    <button type="button" class="dock-btn" id="dockTannen" data-view="tannen">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 12h13a1 1 0 0 1 1 1v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-3Z"/>
+        <path d="M18 13h3"/>
+        <path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5"/>
+      </svg>
+      <span>Tannen's</span>
+      <span class="order-dot is-hidden" id="mobileOrderDot" style="position:absolute;top:8px;right:calc(50% - 20px);" aria-hidden="true"></span>
+    </button>
+  </nav>
+
+  <!-- ==================== DIALOG 1: NUTRIENT BOOK COMPANION ==================== -->
+  <dialog id="nutrientDialog" class="modal-dialog" closedby="any" aria-labelledby="nutrientDialogTitle">
+    <div class="dialog-header">
+      <div>
+        <div style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:4px;">✦ Real Food Book Companion</div>
+        <h1 class="dialog-title" id="nutrientDialogTitle">Choline</h1>
+        <p class="dialog-sub" id="nutrientDialogSub"></p>
+      </div>
+      <button type="button" class="dialog-close" data-close-dialog="nutrientDialog" aria-label="Close nutrient note">✕</button>
+    </div>
+    <div class="dialog-body" id="nutrientDialogBody"></div>
+    <div class="dialog-footer">
+      <button type="button" class="ghost-btn" data-close-dialog="nutrientDialog" style="min-height:42px;padding:0 16px;">Close</button>
+      <button type="button" class="primary-cta" id="filterByNutrientBtn">Show Matching Dishes</button>
+    </div>
+  </dialog>
+
+  <!-- ==================== DIALOG 2: RECIPE READER MODAL ==================== -->
+  <dialog id="recipeDialog" class="modal-dialog" closedby="any" aria-labelledby="recipeDialogTitle">
+    <div class="dialog-header">
+      <div>
+        <div style="font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--primary);font-weight:700;margin-bottom:4px;" id="recipeDialogMeta"></div>
+        <h1 class="dialog-title" id="recipeDialogTitle"></h1>
+      </div>
+      <button type="button" class="dialog-close" data-close-dialog="recipeDialog" aria-label="Close recipe">✕</button>
+    </div>
+    <div class="dialog-body" id="recipeDialogBody"></div>
+    <div class="dialog-footer">
+      <button type="button" class="ghost-btn" data-close-dialog="recipeDialog" style="min-height:44px;padding:0 16px;">Back to Journal</button>
+      <button type="button" class="primary-cta" id="recipeAddBoxBtn">+ Add to Box</button>
+    </div>
+  </dialog>
+
+  <!-- ==================== DIALOG 3: MY BOX JOURNAL DRAWER ==================== -->
+  <dialog id="boxDialog" class="drawer-dialog" closedby="any" aria-labelledby="boxDialogTitle">
+    <div class="dialog-header">
+      <div>
+        <div style="font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:4px;">✦ Lauren's Cravings &amp; Staples</div>
+        <h1 class="dialog-title" id="boxDialogTitle">My Box</h1>
+        <p class="dialog-sub" id="boxDialogSub">Pick what sounds wonderful today</p>
+      </div>
+      <button type="button" class="dialog-close" data-close-dialog="boxDialog" aria-label="Close My Box">✕</button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="sent-banner" id="sentBanner" hidden>
+        <h3>Sent to Tannen's Kitchen ✦</h3>
+        <p>Your menu, staples, and note are waiting on Tannen's counter with checkable aisles.</p>
+        <button type="button" class="primary-cta" id="goToTannenBtn" style="min-height:40px;padding:8px 18px;font-size:0.82rem;">Open Tannen's Kitchen →</button>
+      </div>
+
+      <p class="recipe-section-label" style="margin-top:0;">Selected Meals</p>
+      <div id="boxItemsContainer"></div>
+
+      <p class="recipe-section-label">Cocojune, A2 &amp; ButcherBox Staples</p>
+      <div class="staple-grid" id="boxStaplesContainer"></div>
+
+      <p class="recipe-section-label">Little Note for Tannen</p>
+      <textarea id="tannenNoteInput" class="note-textarea" placeholder="Add a craving note or timing hint for Tannen..."></textarea>
+      <div class="quick-notes">
+        <button type="button" class="quick-note-chip" data-quick-note="Extra cozy broth and cold blueberries please ✨">Extra cozy broth ✨</button>
+        <button type="button" class="quick-note-chip" data-quick-note="Ribeye night whenever you're ready, love!">Ribeye night</button>
+        <button type="button" class="quick-note-chip" data-quick-note="Extra melty cheddar on the tacos tonight 💛">Extra melty cheddar</button>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <div style="font-size:0.78rem;color:var(--ink-muted);" id="boxFooterSummary">2 meals · 4 staples</div>
+      <button type="button" class="primary-cta rose-cta" id="sendToTannenBtn">
+        <span>Send to Tannen</span>
+        <span aria-hidden="true">✦</span>
+      </button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ======================================================
+         1. TEA CREW COLLECTIBLE SILICONE ANIMAL STICKERS (SVG)
+      ====================================================== */
+      const TEA_CREW = [
+        {
+          id: 'sloth',
+          name: 'Gray Sloth',
+          nickname: 'Milo',
+          note: 'Slow mornings are sacred, Lauren. Rest your feet — Tannen has the broth simmering.',
+          svg: `
+            <svg viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="slothSil" x1="16" y1="10" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#C9CCD6"/>
+                  <stop offset="100%" stop-color="#9CA1AF"/>
+                </linearGradient>
+              </defs>
+              <!-- White die-cut sticker outline -->
+              <circle cx="34" cy="35" r="28" fill="#FFFFFF"/>
+              <!-- Soft matte silicone sloth head & ears -->
+              <circle cx="17" cy="24" r="7" fill="url(#slothSil)"/>
+              <circle cx="51" cy="24" r="7" fill="url(#slothSil)"/>
+              <ellipse cx="34" cy="36" rx="23.5" ry="21.5" fill="url(#slothSil)"/>
+              <!-- Silicone top sheen -->
+              <path d="M21 20 C27 16, 41 16, 47 20" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.55"/>
+              <!-- Cream face mask -->
+              <path d="M16 36 C16 25, 25 22, 34 25 C43 22, 52 25, 52 36 C52 47, 44 53, 34 53 C24 53, 16 47, 16 36 Z" fill="#FFF8F0"/>
+              <!-- Classic gentle sloth eye patches -->
+              <ellipse cx="23.5" cy="36" rx="6.2" ry="4.5" transform="rotate(-14 23.5 36)" fill="#777D90"/>
+              <ellipse cx="44.5" cy="36" rx="6.2" ry="4.5" transform="rotate(14 44.5 36)" fill="#777D90"/>
+              <!-- Happy sleepy eyes -->
+              <path d="M20.5 36 Q23.5 33.4 26.5 36" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M41.5 36 Q44.5 33.4 47.5 36" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- Rosy blush -->
+              <ellipse cx="20" cy="43" rx="3.4" ry="2" fill="#E89CB0" opacity="0.65"/>
+              <ellipse cx="48" cy="43" rx="3.4" ry="2" fill="#E89CB0" opacity="0.65"/>
+              <!-- Cute button nose & tiny smile -->
+              <ellipse cx="34" cy="39.5" rx="3.5" ry="2.4" fill="#52586A"/>
+              <path d="M30.5 44 Q34 47 37.5 44" stroke="#52586A" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+          id: 'kitty',
+          name: 'Pink Kitty',
+          nickname: 'Mochi',
+          note: 'Blueberries, Cocojune, and a splash of A2 — my absolute favorite morning ritual with you!',
+          svg: `
+            <svg viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="kittySil" x1="16" y1="12" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F7C7D4"/>
+                  <stop offset="100%" stop-color="#E59AB0"/>
+                </linearGradient>
+              </defs>
+              <!-- White die-cut border -->
+              <path d="M16 14 L26 20 Q34 17 42 20 L52 14 Q57 24 57 38 C57 52 47 61 34 61 C21 61 11 52 11 38 Q11 24 16 14 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+              <!-- Ears -->
+              <path d="M16 32 L17 15 L30 23 Z" fill="url(#kittySil)" stroke="#E59AB0" stroke-width="1" stroke-linejoin="round"/>
+              <path d="M52 32 L51 15 L38 23 Z" fill="url(#kittySil)" stroke="#E59AB0" stroke-width="1" stroke-linejoin="round"/>
+              <path d="M19.5 27 L20 19.5 L26.5 23.5 Z" fill="#FFE6D8"/>
+              <path d="M48.5 27 L48 19.5 L41.5 23.5 Z" fill="#FFE6D8"/>
+              <!-- Kitty Head -->
+              <ellipse cx="34" cy="39" rx="22.5" ry="19.5" fill="url(#kittySil)"/>
+              <!-- Silicone highlight -->
+              <path d="M23 24 C28 21.5, 40 21.5, 45 24" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/>
+              <!-- Eyes -->
+              <circle cx="25.5" cy="38" r="2.7" fill="#3C3B4E"/>
+              <circle cx="42.5" cy="38" r="2.7" fill="#3C3B4E"/>
+              <circle cx="24.6" cy="37" r="0.9" fill="#FFFFFF"/>
+              <circle cx="41.6" cy="37" r="0.9" fill="#FFFFFF"/>
+              <!-- Blush & whiskers -->
+              <ellipse cx="20.5" cy="43" rx="3.4" ry="2" fill="#FFFFFF" opacity="0.45"/>
+              <ellipse cx="47.5" cy="43" rx="3.4" ry="2" fill="#FFFFFF" opacity="0.45"/>
+              <path d="M13 38 L18.5 39 M13 42 L18.5 41.5 M55 38 L49.5 39 M55 42 L49.5 41.5" stroke="#B66A82" stroke-width="1.4" stroke-linecap="round"/>
+              <!-- Tiny nose & w-mouth -->
+              <path d="M32.4 40.5 L35.6 40.5 L34 42.3 Z" fill="#B66A82"/>
+              <path d="M30.5 44 Q32.2 46 34 43.8 Q35.8 46 37.5 44" stroke="#574558" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+            </svg>`
+        },
+        {
+          id: 'platypus',
+          name: 'Platypus',
+          fullName: 'Pink & Yellow Platypus',
+          nickname: 'Pip',
+          note: 'Pink & sunny yellow reporting in! Stamp me on anything cozy, cheesy, or taco-shaped.',
+          svg: `
+            <svg viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="platyPink" x1="16" y1="12" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F7C0CE"/>
+                  <stop offset="100%" stop-color="#E492A8"/>
+                </linearGradient>
+                <linearGradient id="platyYellow" x1="22" y1="34" x2="46" y2="52" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FCE48D"/>
+                  <stop offset="100%" stop-color="#EFC252"/>
+                </linearGradient>
+              </defs>
+              <!-- White die-cut border -->
+              <circle cx="34" cy="36" r="27.5" fill="#FFFFFF"/>
+              <!-- Cute little sunny yellow webbed feet peeking below -->
+              <ellipse cx="22" cy="54.5" rx="7" ry="4" transform="rotate(-12 22 54.5)" fill="url(#platyYellow)"/>
+              <ellipse cx="46" cy="54.5" rx="7" ry="4" transform="rotate(12 46 54.5)" fill="url(#platyYellow)"/>
+              <!-- Plump pink platypus body/head -->
+              <ellipse cx="34" cy="35" rx="22" ry="20.5" fill="url(#platyPink)"/>
+              <!-- Silicone sheen -->
+              <path d="M23 19.5 C28 16.5, 40 16.5, 45 19.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.62"/>
+              <!-- Curious shiny eyes -->
+              <circle cx="24" cy="31.5" r="2.9" fill="#373E54"/>
+              <circle cx="44" cy="31.5" r="2.9" fill="#373E54"/>
+              <circle cx="23.1" cy="30.5" r="1" fill="#FFFFFF"/>
+              <circle cx="43.1" cy="30.5" r="1" fill="#FFFFFF"/>
+              <!-- Blush -->
+              <ellipse cx="18.5" cy="36.5" rx="3" ry="1.8" fill="#D26D88" opacity="0.45"/>
+              <ellipse cx="49.5" cy="36.5" rx="3" ry="1.8" fill="#D26D88" opacity="0.45"/>
+              <!-- Signature buttercup yellow duckbill -->
+              <path d="M21 41 C21 35.5, 26.5 34.5, 34 34.5 C41.5 34.5, 47 35.5, 47 41 C47 47.2, 41.2 49.5, 34 49.5 C26.8 49.5, 21 47.2, 21 41 Z" fill="url(#platyYellow)" stroke="#D9A93D" stroke-width="0.9"/>
+              <path d="M25.5 38 C29 36.8, 39 36.8, 42.5 38" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+              <circle cx="30.5" cy="40.5" r="1.1" fill="#9A7220"/>
+              <circle cx="37.5" cy="40.5" r="1.1" fill="#9A7220"/>
+              <path d="M29 44.5 Q34 47 39 44.5" stroke="#9A7220" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+          id: 'owl',
+          name: 'Mint Owl',
+          nickname: 'Sage',
+          note: 'Choline & golden yolks are pure starlight for little growing minds. You’re doing amazing!',
+          svg: `
+            <svg viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="owlMint" x1="16" y1="12" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#C8EBDA"/>
+                  <stop offset="100%" stop-color="#8EC7AD"/>
+                </linearGradient>
+              </defs>
+              <!-- White die-cut border -->
+              <circle cx="34" cy="35" r="28" fill="#FFFFFF"/>
+              <!-- Little mint ear tufts -->
+              <path d="M17 25 L19 14 L28 20 Z" fill="url(#owlMint)"/>
+              <path d="M51 25 L49 14 L40 20 Z" fill="url(#owlMint)"/>
+              <!-- Round owl body -->
+              <ellipse cx="34" cy="37" rx="22.5" ry="21.5" fill="url(#owlMint)"/>
+              <!-- Silicone highlight -->
+              <path d="M24 20 C29 17.5, 39 17.5, 44 20" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" opacity="0.6"/>
+              <!-- Cream feather belly -->
+              <path d="M20 45 C20 38, 48 38, 48 45 C48 53, 42 57.5, 34 57.5 C26 57.5, 20 53, 20 45 Z" fill="#FFF9F0"/>
+              <path d="M26 47.5 Q28 49.5 30 47.5 M32 49.5 Q34 51.5 36 49.5 M38 47.5 Q40 49.5 42 47.5" stroke="#8EC7AD" stroke-width="1.4" stroke-linecap="round"/>
+              <!-- Big starry eye discs -->
+              <circle cx="25" cy="33" r="8.2" fill="#FFFDF8"/>
+              <circle cx="43" cy="33" r="8.2" fill="#FFFDF8"/>
+              <circle cx="25.5" cy="33" r="3.8" fill="#30394E"/>
+              <circle cx="42.5" cy="33" r="3.8" fill="#30394E"/>
+              <circle cx="24.2" cy="31.5" r="1.3" fill="#FFFFFF"/>
+              <circle cx="41.2" cy="31.5" r="1.3" fill="#FFFFFF"/>
+              <!-- Golden beak -->
+              <path d="M31.2 35.5 L36.8 35.5 L34 40.8 Z" fill="#E4B35B" stroke="#C69238" stroke-width="0.7" stroke-linejoin="round"/>
+            </svg>`
+        },
+        {
+          id: 'hippo',
+          name: 'Lavender Hippo',
+          nickname: 'Lulu',
+          note: 'Warm dinner, full belly, zero dishes for Lauren. Sending you the biggest lilac hug!',
+          svg: `
+            <svg viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="hippoLav" x1="16" y1="12" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#DCD1F2"/>
+                  <stop offset="100%" stop-color="#B09ED8"/>
+                </linearGradient>
+                <linearGradient id="hippoSnout" x1="20" y1="34" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#EAE2FA"/>
+                  <stop offset="100%" stop-color="#CBBCE8"/>
+                </linearGradient>
+              </defs>
+              <!-- White die-cut border -->
+              <circle cx="34" cy="36" r="28" fill="#FFFFFF"/>
+              <!-- Tiny round ears -->
+              <circle cx="19" cy="20" r="6" fill="url(#hippoLav)"/>
+              <circle cx="49" cy="20" r="6" fill="url(#hippoLav)"/>
+              <circle cx="19" cy="20" r="3.2" fill="#F2C2D0"/>
+              <circle cx="49" cy="20" r="3.2" fill="#F2C2D0"/>
+              <!-- Hippo head -->
+              <ellipse cx="34" cy="34" rx="21.5" ry="18.5" fill="url(#hippoLav)"/>
+              <!-- Silicone highlight -->
+              <path d="M24 19.5 C29 17, 39 17, 44 19.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" opacity="0.65"/>
+              <!-- Eyes -->
+              <circle cx="24.5" cy="29.5" r="2.7" fill="#353B52"/>
+              <circle cx="43.5" cy="29.5" r="2.7" fill="#353B52"/>
+              <circle cx="23.6" cy="28.5" r="0.9" fill="#FFFFFF"/>
+              <circle cx="42.6" cy="28.5" r="0.9" fill="#FFFFFF"/>
+              <!-- Plump adorable snout -->
+              <rect x="14.5" y="33.5" width="39" height="22" rx="11" fill="url(#hippoSnout)" stroke="#A694CF" stroke-width="0.9"/>
+              <path d="M21 37 C27 35.5, 41 35.5, 47 37" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+              <!-- Rosy cheeks on snout -->
+              <ellipse cx="19.5" cy="45" rx="3.2" ry="1.9" fill="#DF9BB0" opacity="0.58"/>
+              <ellipse cx="48.5" cy="45" rx="3.2" ry="1.9" fill="#DF9BB0" opacity="0.58"/>
+              <!-- Little nostrils & smile -->
+              <ellipse cx="27.5" cy="41.5" rx="2.1" ry="1.4" fill="#6F6096"/>
+              <ellipse cx="40.5" cy="41.5" rx="2.1" ry="1.4" fill="#6F6096"/>
+              <path d="M28.5 47.5 Q34 51.2 39.5 47.5" stroke="#5A4D7C" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>`
+        }
+      ];
+
+      /* ======================================================
+         2. NUTRIENT CONSTELLATION BOOK COMPANION DATA
+      ====================================================== */
+      const NUTRIENTS = {
+        'Choline': {
+          title: 'Choline',
+          subtitle: 'Memory, Brain Architecture & Placental Starlight',
+          takeaway: 'Choline is one of the quiet superstars of Real Food for Pregnancy — essential for baby’s developing brain, memory centers, and healthy placental function. Most prenatal vitamins contain only a tiny fraction of daily needs, so real food does the gentle heavy lifting.',
+          ritualTip: 'Two golden pasture-raised yolks or a cozy bowl of egg-drop broth effortlessly anchors Lauren’s daily choline glow.',
+          citation: 'Real Food for Pregnancy · Choline & Early Brain Nourishment'
+        },
+        'Glycine': {
+          title: 'Glycine',
+          subtitle: 'Growing Skin, Ligaments & Calm Rest',
+          takeaway: 'Glycine becomes conditionally essential during pregnancy because baby’s growing tissues, stretching belly skin, and placenta draw heavily on collagen-rich amino acids. Slow-simmered beef bone broth delivers soothing, bioavailable glycine in every warm sip.',
+          ritualTip: 'A warm mug of ginger sea-salt bone broth or egg-drop ramen makes hitting glycine feel like a spa ritual.',
+          citation: 'Real Food for Pregnancy · Collagen & Amino Acid Balance'
+        },
+        'Iron': {
+          title: 'Iron',
+          subtitle: 'Steady Energy & Expanding Blood Volume',
+          takeaway: 'Blood volume expands by nearly 50% during pregnancy. Grass-fed beef from ButcherBox provides heme iron — the gentle, highly absorbable form that supports steady energy without the tummy discomfort of synthetic iron pills.',
+          ritualTip: 'Pair ButcherBox ribeye or soft ground beef tacos with a squeeze of lime or berries for effortless absorption.',
+          citation: 'Real Food for Pregnancy · Heme Iron & Maternal Vitality'
+        },
+        'A2 K2': {
+          title: 'A2 K2',
+          subtitle: 'Gentle Digestion, Bones & Calcium Guidance',
+          takeaway: 'Clover A2 whole milk and real pasture-raised cheddar offer rich fat-soluble Vitamin K2 alongside naturally gentle A2 beta-casein protein. Vitamin K2 works hand-in-hand with Vitamin D and calcium to guide minerals straight to baby’s developing bones and teeth.',
+          ritualTip: 'A splash of Clover A2 in Lauren’s Cocojune parfait or velvety cheddar mac turns comfort food into mineral magic.',
+          citation: 'Real Food for Pregnancy · Fat-Soluble Vitamins & Full-Fat Dairy'
+        }
+      };
+
+      /* ======================================================
+         3. BESPOKE EDITORIAL SVG ARTWORK FOR ALL 8 DISHES
+      ====================================================== */
+      const DISH_ART = {
+        ribeye: `
+          <svg viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="60" cy="64" rx="44" ry="12" fill="#30394E" opacity="0.1"/>
+            <!-- Cast-iron skillet -->
+            <ellipse cx="56" cy="50" rx="38" ry="19" fill="#3B455E"/>
+            <ellipse cx="56" cy="48" rx="33" ry="15.5" fill="#4C5875"/>
+            <path d="M92 48 L110 44" stroke="#3B455E" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Seared ButcherBox Ribeye -->
+            <path d="M31 46 C31 37, 48 34, 62 37 C74 40, 79 47, 73 54 C66 60, 40 60, 33 54 C29 51, 30 48, 31 46 Z" fill="#8C4E49" stroke="#6B3734" stroke-width="1.2"/>
+            <path d="M39 43 L48 53 M49 41 L58 53 M59 42 L66 51" stroke="#5A2B28" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+            <!-- Melting garlic-herb butter pat -->
+            <rect x="48" y="42" width="12" height="8" rx="3" transform="rotate(-10 48 42)" fill="#F9E2A2" stroke="#D5A55B" stroke-width="0.9"/>
+            <!-- Whipped potato cloud -->
+            <path d="M68 54 C68 47, 78 44, 83 48 C88 47, 92 52, 89 56 C86 60, 71 60, 68 54 Z" fill="#FFFDF8" stroke="#E8D8C3" stroke-width="1"/>
+            <!-- Gold sparkle -->
+            <path d="M24 22 l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4 1.4-3.6Z" fill="#D5A55B"/>
+          </svg>`,
+        tacos: `
+          <svg viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="60" cy="65" rx="42" ry="9" fill="#405E96" opacity="0.09"/>
+            <!-- Back cozy taco -->
+            <path d="M26 52 C28 32, 46 25, 63 32 C69 35, 74 43, 74 52 Z" fill="#F5DCB8" stroke="#D5A55B" stroke-width="1.2"/>
+            <path d="M31 48 C36 36, 52 34, 65 44" stroke="#7E483E" stroke-width="6" stroke-linecap="round"/>
+            <path d="M34 45 C42 38, 53 38, 62 43" stroke="#E9B24C" stroke-width="3" stroke-linecap="round"/>
+            <!-- Front cozy taco -->
+            <path d="M44 58 C46 38, 66 31, 84 38 C91 41, 95 49, 95 58 Z" fill="#FBE8CB" stroke="#D5A55B" stroke-width="1.3"/>
+            <path d="M49 54 C55 41, 73 39, 86 49" stroke="#8A4F42" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M53 50 C61 43, 73 43, 82 48" stroke="#F0B954" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Crema swirl -->
+            <path d="M55 49 Q62 44 68 48 Q74 52 80 46" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="94" cy="26" r="2.2" fill="#CC718B"/>
+            <path d="M30 22 l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2 1.2-3Z" fill="#D5A55B"/>
+          </svg>`,
+        ramen: `
+          <svg viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="60" cy="67" rx="34" ry="8" fill="#405E96" opacity="0.1"/>
+            <!-- Moonmilk ceramic bowl -->
+            <path d="M24 41 C24 58, 38 66, 60 66 C82 66, 96 58, 96 41 Z" fill="#FFFFFF" stroke="#405E96" stroke-width="1.4"/>
+            <path d="M34 55 Q60 61 86 55" stroke="#D5A55B" stroke-width="1" opacity="0.6"/>
+            <!-- Golden beef broth surface -->
+            <ellipse cx="60" cy="41" rx="35.5" ry="11.5" fill="#EBBF75" stroke="#D5A55B" stroke-width="1.2"/>
+            <!-- Silky noodles & egg-drop ribbons -->
+            <path d="M35 41 Q47 36 59 41 Q71 46 84 40" stroke="#FFF9E6" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M40 44 Q54 48 68 43 Q76 41 82 44" stroke="#FCE59B" stroke-width="2.3" stroke-linecap="round"/>
+            <circle cx="52" cy="39" r="3" fill="#FFFDF6" opacity="0.85"/>
+            <circle cx="70" cy="42" r="2.3" fill="#7CA88A"/>
+            <!-- Celestial steam curls -->
+            <path d="M48 26 C45 21, 51 17, 48 12" stroke="#D5A55B" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M62 24 C59 18, 65 14, 62 9" stroke="#CC718B" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+            <path d="M75 26 C72 21, 78 18, 75 13" stroke="#405E96" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/>
+          </svg>`,
+        mac: `
+          <svg viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="60" cy="66" rx="38" ry="8" fill="#405E96" opacity="0.09"/>
+            <!-- Porcelain scalloped dish -->
+            <path d="M24 44 C24 58, 36 65, 60 65 C84 65, 96 58, 96 44 Z" fill="#FFFDF9" stroke="#D5A55B" stroke-width="1.3"/>
+            <ellipse cx="60" cy="44" rx="36" ry="12" fill="#F3C56D" stroke="#D5A55B" stroke-width="1.2"/>
+            <!-- Velvety golden pasta shells -->
+            <path d="M39 44 C41 38, 49 38, 51 44" stroke="#FFF4D1" stroke-width="4" stroke-linecap="round"/>
+            <path d="M54 41 C56 35, 64 35, 66 41" stroke="#FFF4D1" stroke-width="4" stroke-linecap="round"/>
+            <path d="M68 45 C70 39, 78 39, 80 45" stroke="#FFF4D1" stroke-width="4" stroke-linecap="round"/>
+            <path d="M47 48 C50 43, 58 43, 60 48" stroke="#FFE7A6" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M61 48 C64 44, 70 44, 72 48" stroke="#FFE7A6" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Golden sparkles -->
+            <path d="M88 22 l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3 1.3-3.2Z" fill="#D5A55B"/>
+            <circle cx="32" cy="27" r="2.2" fill="#CC718B" opacity="0.7"/>
+          </svg>`,
+        enchilada: `
+          <svg viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="60" cy="66" rx="42" ry="8" fill="#30394E" opacity="0.09"/>
+            <!-- Baking dish -->
+            <rect x="22" y="34" width="76" height="30" rx="10" fill="#FFFDF9" stroke="#405E96" stroke-width="1.4"/>
+            <!-- Enchilada rolls bathed in rose-red & cheddar sauce -->
+            <rect x="27" y="38" width="66" height="22" rx="7" fill="#D9837D"/>
+            <rect x="31" y="40" width="16" height="18" rx="6" fill="#F2C26E" stroke="#D59A45" stroke-width="1"/>
+            <rect x="52" y="40" width="16" height="18" rx="6" fill="#F6CA78" stroke="#D59A45" stroke-width="1"/>
+            <rect x="73" y="40" width="16" height="18" rx="6" fill="#F2C26E" stroke="#D59A45" stroke-width="1"/>
+            <!-- Crema drizzle -->
+            <path d="M32 48 Q45 43 60 49 Q75 54 88 46" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+            <!-- Warm steam -->
+            <path d="M46 27 C44 22, 49 19, 47 14" stroke="#D5A55B" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M72 26 C70 21, 75 18, 73 13" stroke="#D5A55B" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>`,
+        skillet: `
+          <svg viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="58" cy="65" rx="38" ry="9" fill="#30394E" opacity="0.09"/>
+            <circle cx="56" cy="45" r="26" fill="#414D68"/>
+            <circle cx="56" cy="45" r="22" fill="#525F7D"/>
+            <path d="M81 45 L103 45" stroke="#414D68" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Two luminous sunny eggs -->
+            <path d="M38 44 C38 35, 50 32, 56 38 C60 42, 56 54, 46 54 C40 54, 38 49, 38 44 Z" fill="#FFFFFF"/>
+            <circle cx="47" cy="44" r="5.8" fill="#F1B84B"/>
+            <circle cx="45.2" cy="42.2" r="1.6" fill="#FFF7DF"/>
+            <path d="M55 48 C55 41, 66 39, 71 45 C74 49, 70 58, 62 58 C57 58, 55 53, 55 48 Z" fill="#FFFFFF"/>
+            <circle cx="63.5" cy="49" r="5.2" fill="#F1B84B"/>
+            <circle cx="62" cy="47.4" r="1.4" fill="#FFF7DF"/>
+            <!-- Chicken sausage rounds -->
+            <circle cx="66" cy="34" r="5" fill="#B6765C" stroke="#8C543E" stroke-width="1"/>
+            <circle cx="54" cy="30" r="4.5" fill="#C48266" stroke="#8C543E" stroke-width="1"/>
+            <path d="M24 22 l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3 1.3-3Z" fill="#D5A55B"/>
+          </svg>`,
+        parfait: `
+          <svg viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="60" cy="70" rx="22" ry="5" fill="#405E96" opacity="0.1"/>
+            <!-- Stemmed moonmilk coupe glass -->
+            <path d="M36 28 C36 47, 45 55, 60 55 C75 55, 84 47, 84 28 Z" fill="#FFFFFF" stroke="#405E96" stroke-width="1.3"/>
+            <path d="M60 55 L60 67 M47 68 L73 68" stroke="#405E96" stroke-width="1.6" stroke-linecap="round"/>
+            <!-- Creamy Cocojune yogurt cloud -->
+            <path d="M39 30 C42 22, 52 20, 60 23 C68 19, 78 23, 81 30 C77 37, 43 37, 39 30 Z" fill="#FFF8F0" stroke="#E8D8C3" stroke-width="1"/>
+            <!-- Sapphire Blueberry Planets -->
+            <circle cx="49" cy="26" r="5.2" fill="#405E96"/>
+            <circle cx="47.4" cy="24.5" r="1.5" fill="#FFFFFF" opacity="0.8"/>
+            <circle cx="62" cy="22" r="5.8" fill="#324D82"/>
+            <circle cx="60.2" cy="20.4" r="1.6" fill="#FFFFFF" opacity="0.85"/>
+            <circle cx="72" cy="27" r="4.6" fill="#4F6FA8"/>
+            <circle cx="70.6" cy="25.6" r="1.3" fill="#FFFFFF" opacity="0.8"/>
+            <!-- Blueberry layer inside glass -->
+            <path d="M42 42 Q60 47 78 42" stroke="#405E96" stroke-width="3.2" stroke-linecap="round" opacity="0.35"/>
+            <path d="M88 18 l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3 1.3-3.2Z" fill="#D5A55B"/>
+          </svg>`,
+        broth: `
+          <svg viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="58" cy="67" rx="28" ry="6.5" fill="#405E96" opacity="0.1"/>
+            <!-- Cozy stoneware mug -->
+            <path d="M34 34 L36 60 C36 64, 44 67, 58 67 C72 67, 80 64, 80 60 L82 34 Z" fill="#FFFDF9" stroke="#D5A55B" stroke-width="1.4"/>
+            <path d="M81 40 C91 40, 92 54, 80 55" stroke="#D5A55B" stroke-width="2.6" stroke-linecap="round"/>
+            <!-- Golden sipping broth -->
+            <ellipse cx="58" cy="34" rx="23.5" ry="7.2" fill="#E8B866" stroke="#D5A55B" stroke-width="1.1"/>
+            <!-- Ginger slice & flaky sea salt -->
+            <ellipse cx="53" cy="34" rx="6.5" ry="3.2" fill="#FCE8B0" stroke="#D5A55B" stroke-width="0.9"/>
+            <circle cx="67" cy="33" r="1.3" fill="#FFFFFF"/>
+            <circle cx="64" cy="36" r="1.1" fill="#FFFFFF"/>
+            <!-- Dreamy steam ribbons -->
+            <path d="M49 23 C46 18, 52 14, 49 9" stroke="#D5A55B" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M62 21 C59 16, 65 12, 62 7" stroke="#CC718B" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+          </svg>`
+      };
+
+      /* ======================================================
+         4. LAUREN'S REAL 8-DISH MENU
+      ====================================================== */
+      const DISHES = [
+        {
+          id: 'ribeye',
+          title: 'ButcherBox Garlic-Butter Ribeye & Whipped Potatoes',
+          time: '20m',
+          mins: 20,
+          category: 'ButcherBox',
+          moods: ['hearty', 'creamy'],
+          nutrients: ['Iron', 'Choline', 'Glycine'],
+          art: DISH_ART.ribeye,
+          desc: 'Seared grass-fed ribeye basted in golden garlic butter alongside pillowy Clover A2 whipped potatoes.',
+          bookNote: 'Grass-fed ribeye is one of the richest real-food sources of bioavailable heme iron, zinc, and B12 to support Lauren’s expanding blood volume and steady evening energy — while real butter helps absorb fat-soluble vitamins.',
+          ingredients: [
+            { name: 'ButcherBox Grass-Fed Ribeye Steak (12–14 oz)', aisle: 'ButcherBox Freezer & Meats' },
+            { name: 'Yukon Gold potatoes, peeled & cubed (1.5 lb)', aisle: 'Produce & Berries' },
+            { name: 'Pasture-raised salted butter (3 tbsp)', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+            { name: 'Clover Sonoma A2 Whole Milk (1/3 cup warm)', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+            { name: 'Fresh garlic cloves & rosemary sprig', aisle: 'Produce & Berries' },
+            { name: 'Flaky sea salt & cracked black pepper', aisle: 'Broth & Cozy Pantry' }
+          ],
+          steps: [
+            'Simmer cubed Yukon Gold potatoes in salted water for 14 minutes until fork-tender, then drain.',
+            'Pat the ButcherBox ribeye dry and season generously with flaky sea salt and pepper.',
+            'Sear in a hot cast-iron skillet 3–4 minutes per side, basting the last minute with butter, smashed garlic, and rosemary.',
+            'Whip warm potatoes with butter and a splash of warm Clover A2 whole milk until silky. Rest steak 5 minutes, slice, and serve warm.'
+          ]
+        },
+        {
+          id: 'tacos',
+          title: 'Cozy Ground Beef Soft Tacos with Melted Cheddar & Crema',
+          time: '15m',
+          mins: 15,
+          category: 'Tacos & Beef',
+          moods: ['hearty', 'creamy'],
+          nutrients: ['Iron', 'A2 K2'],
+          art: DISH_ART.tacos,
+          desc: 'Warm soft tortillas filled with gently spiced ButcherBox ground beef, melted sharp cheddar, and cool crema.',
+          bookNote: 'Grass-fed ground beef delivers gentle heme iron and complete protein, while real sharp cheddar and cultured crema bring Vitamin K2 and calcium — keeping blood sugar calm and cravings completely satisfied.',
+          ingredients: [
+            { name: 'ButcherBox Grass-Fed Ground Beef (1 lb)', aisle: 'ButcherBox Freezer & Meats' },
+            { name: 'Soft flour or Siete almond-flour tortillas (6)', aisle: 'Broth & Cozy Pantry' },
+            { name: 'Sharp pasture-raised cheddar, freshly shredded (1 cup)', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+            { name: 'Cultured Mexican crema or sour cream (1/2 cup)', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+            { name: 'Warm cumin, mild paprika & garlic powder', aisle: 'Broth & Cozy Pantry' },
+            { name: 'Fresh lime wedges', aisle: 'Produce & Berries' }
+          ],
+          steps: [
+            'Brown ButcherBox ground beef in a warm skillet with a pinch of sea salt, cumin, garlic powder, and mild paprika.',
+            'Warm soft tortillas directly in a dry pan until pillowy and lightly toasted.',
+            'Sprinkle shredded sharp cheddar right over the warm beef so it melts into cozy ribbons.',
+            'Spoon into tortillas, finish with a generous swirl of cool crema and a tiny squeeze of lime.'
+          ]
+        },
+        {
+          id: 'ramen',
+          title: "Lauren's Egg-Drop Beef Bone Broth Ramen",
+          time: '12m',
+          mins: 12,
+          category: 'Brothy',
+          moods: ['cozy'],
+          nutrients: ['Glycine', 'Choline'],
+          art: DISH_ART.ramen,
+          desc: 'Silky golden egg ribbons swirled through rich simmering beef bone broth with tender noodles and toasted sesame.',
+          bookNote: 'Combining collagen-rich beef bone broth with pasture-raised eggs creates a dream pairing of glycine (for growing skin and ligaments) and choline (for baby’s brain development) in a soothing, nausea-friendly bowl.',
+          ingredients: [
+            { name: 'Rich Beef Bone Broth (3 cups)', aisle: 'Broth & Cozy Pantry' },
+            { name: 'Pasture-raised golden-yolk eggs (2, whisked)', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+            { name: 'Organic ramen noodles (1 nest)', aisle: 'Broth & Cozy Pantry' },
+            { name: 'Fresh grated ginger & coconut aminos (1 tbsp)', aisle: 'Produce & Berries' },
+            { name: 'Toasted sesame oil (1 tsp) & sliced scallions', aisle: 'Broth & Cozy Pantry' }
+          ],
+          steps: [
+            'Bring beef bone broth to a gentle simmer with grated ginger and a splash of coconut aminos.',
+            'Drop in ramen noodles and cook 3 minutes until silky and tender.',
+            'Lower heat to a quiet swirl, slowly stream in whisked pasture-raised eggs while stirring gently to form velvety ribbons.',
+            'Ladle into Lauren’s favorite ceramic bowl and finish with toasted sesame oil and scallions.'
+          ]
+        },
+        {
+          id: 'mac',
+          title: 'Velvety Real-Food Mac & Cheese with Hidden Squash',
+          time: '18m',
+          mins: 18,
+          category: 'Creamy',
+          moods: ['creamy', 'cozy'],
+          nutrients: ['A2 K2', 'Choline'],
+          art: DISH_ART.mac,
+          desc: 'Ultra-glossy aged cheddar sauce blended with sweet golden butternut squash and warm Clover A2 milk.',
+          bookNote: 'Tucking velvety roasted butternut squash into real-food mac & cheese adds beta-carotene, potassium, and gentle fiber without changing the classic nostalgic cheddar taste — paired with Clover A2 milk for Vitamin K2 and easy digestion.',
+          ingredients: [
+            { name: 'Organic pasta shells or elbows (8 oz)', aisle: 'Broth & Cozy Pantry' },
+            { name: 'Pureed golden butternut squash (1 cup)', aisle: 'Produce & Berries' },
+            { name: 'Aged grass-fed cheddar, grated (2 cups)', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+            { name: 'Clover Sonoma A2 Whole Milk (3/4 cup)', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+            { name: 'Pasture-raised butter (2 tbsp) & pinch of nutmeg', aisle: 'Dairy & Cultured (Cocojune & A2)' }
+          ],
+          steps: [
+            'Boil pasta in well-salted water until tender; reserve 1/4 cup pasta water before draining.',
+            'In the same warm pot, whisk butter, warm Clover A2 milk, and velvety butternut squash puree until smooth.',
+            'Turn heat to low and fold in grated aged cheddar a handful at a time until glossy and thick.',
+            'Toss in the warm shells with a pinch of sea salt and nutmeg, adjusting silkiness with a splash of pasta water.'
+          ]
+        },
+        {
+          id: 'enchilada',
+          title: 'Soft Grass-Fed Beef & Cheddar Enchilada Bake',
+          time: '25m',
+          mins: 25,
+          category: 'Tacos & Beef',
+          moods: ['hearty', 'creamy', 'cozy'],
+          nutrients: ['Iron', 'A2 K2'],
+          art: DISH_ART.enchilada,
+          desc: 'Cozy rolled tortillas tucked into mild red sauce with savory grass-fed beef and a bubbly golden cheddar blanket.',
+          bookNote: 'Slow-baked comfort food that reheats beautifully for next-day lunches. Grass-fed beef brings steady iron and protein, while bubbly pasture-raised cheddar contributes fat-soluble Vitamin K2 and satisfying warmth.',
+          ingredients: [
+            { name: 'ButcherBox Grass-Fed Ground Beef (1 lb)', aisle: 'ButcherBox Freezer & Meats' },
+            { name: 'Mild organic red enchilada sauce (1.5 cups)', aisle: 'Broth & Cozy Pantry' },
+            { name: 'Soft tortillas (6–8)', aisle: 'Broth & Cozy Pantry' },
+            { name: 'Shredded sharp cheddar cheese (1.5 cups)', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+            { name: 'Cultured crema for drizzling', aisle: 'Dairy & Cultured (Cocojune & A2)' }
+          ],
+          steps: [
+            'Preheat oven to 375°F and spoon a thin layer of mild red enchilada sauce into a cozy baking dish.',
+            'Sauté ButcherBox ground beef with sea salt and 1/3 cup enchilada sauce until juicy.',
+            'Fill soft tortillas with beef and cheddar, roll snugly, and arrange seam-side down in the dish.',
+            'Pour remaining sauce over top, blanket with cheddar, and bake 15 minutes until golden and bubbling. Drizzle with crema.'
+          ]
+        },
+        {
+          id: 'skillet',
+          title: 'Chicken Sausage & Golden-Yolk Morning Skillet',
+          time: '10m',
+          mins: 10,
+          category: 'Morning',
+          moods: ['fresh', 'hearty'],
+          nutrients: ['Choline', 'Iron'],
+          art: DISH_ART.skillet,
+          desc: 'Caramelized organic chicken sausage coins nestled next to two luminous golden-yolk pasture-raised eggs.',
+          bookNote: 'Starting the morning with savory protein and two golden egg yolks anchors steady blood sugar all day and supplies roughly half of Lauren’s daily pregnancy choline target before 9 AM.',
+          ingredients: [
+            { name: 'Organic Chicken Sausage links, sliced (2 links)', aisle: 'ButcherBox Freezer & Meats' },
+            { name: 'Pasture-raised golden-yolk eggs (2–3)', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+            { name: 'Pasture-raised butter (1 tbsp)', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+            { name: 'Baby spinach or diced Yukon potatoes (1 handful)', aisle: 'Produce & Berries' },
+            { name: 'Flaky sea salt & chives', aisle: 'Broth & Cozy Pantry' }
+          ],
+          steps: [
+            'Melt butter in a warm skillet over medium heat and sear sliced chicken sausage coins until lightly golden.',
+            'Toss in a handful of baby spinach for 30 seconds until softly wilted.',
+            'Make two little nests, crack in pasture-raised eggs, and cover 2–3 minutes until whites are set and yolks stay luminous.',
+            'Finish with flaky sea salt and fresh chives.'
+          ]
+        },
+        {
+          id: 'parfait',
+          title: 'Cocojune, Blueberry & Clover A2 Protein Parfait',
+          time: '3m',
+          mins: 3,
+          category: 'Morning',
+          moods: ['fresh', 'creamy'],
+          nutrients: ['A2 K2', 'Choline'],
+          art: DISH_ART.parfait,
+          desc: 'Our signature Blueberry Moonmilk ritual: dreamy Cocojune swirls, cold organic blueberries, and a pearlescent splash of Clover A2.',
+          bookNote: 'Cultured Cocojune coconut yogurt nourishes a resilient maternal microbiome, blueberries deliver gentle anthocyanin antioxidants, and Clover A2 milk adds creamy Vitamin K2 and protein for an effortless 3-minute morning ritual.',
+          ingredients: [
+            { name: 'Cocojune Organic Coconut Yogurt (3/4 cup)', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+            { name: 'Organic fresh or wild blueberries (1/2 cup)', aisle: 'Produce & Berries' },
+            { name: 'Clover Sonoma A2 Organic Whole Milk (splash)', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+            { name: 'Clean grass-fed collagen or vanilla protein (1 scoop)', aisle: 'Broth & Cozy Pantry' },
+            { name: 'Raw honey drizzle & toasted coconut flakes', aisle: 'Broth & Cozy Pantry' }
+          ],
+          steps: [
+            'Whisk Cocojune yogurt with a pearlescent splash of cold Clover A2 milk and a scoop of collagen until cloud-smooth.',
+            'Swirl into a chilled coupe glass or favorite morning bowl in a creamy crescent.',
+            'Scatter cold, plump organic blueberries like tiny sapphire planets across the yogurt.',
+            'Finish with a golden thread of raw honey and enjoy slowly.'
+          ]
+        },
+        {
+          id: 'broth',
+          title: 'Golden Sipping Beef Bone Broth with Ginger & Sea Salt',
+          time: '6m',
+          mins: 6,
+          category: 'Brothy',
+          moods: ['cozy', 'fresh'],
+          nutrients: ['Glycine', 'Iron'],
+          art: DISH_ART.broth,
+          desc: 'A sunlit stoneware mug of deeply savory beef bone broth steeped with fresh ginger coins and flaky sea salt.',
+          bookNote: 'Warm sipping bone broth is pure liquid comfort: naturally rich in glycine, proline, and electrolytes to soothe digestion, keep hydration high, and support stretching tissues effortlessly.',
+          ingredients: [
+            { name: 'Organic Grass-Fed Beef Bone Broth (2 cups)', aisle: 'Broth & Cozy Pantry' },
+            { name: 'Fresh ginger root, thinly sliced (3 coins)', aisle: 'Produce & Berries' },
+            { name: 'Flaky mineral sea salt (generous pinch)', aisle: 'Broth & Cozy Pantry' },
+            { name: 'Squeeze of fresh lemon (optional)', aisle: 'Produce & Berries' }
+          ],
+          steps: [
+            'Pour beef bone broth into a small saucepan with three thin coins of fresh ginger.',
+            'Warm gently over medium-low heat for 5 minutes until fragrant and steaming (avoid a hard boil).',
+            'Strain into Lauren’s favorite ceramic mug and finish with flaky mineral sea salt.',
+            'Sip slowly whenever a soft afternoon reset sounds good.'
+          ]
+        }
+      ];
+
+      /* ======================================================
+         5. LAUREN'S REAL-FOOD STAPLES
+      ====================================================== */
+      const STAPLES = [
+        { id: 'cocojune', label: 'Cocojune Organic Yogurt', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+        { id: 'cloverA2', label: 'Clover A2 Whole Milk', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+        { id: 'butcherbox', label: 'ButcherBox Beef Bundle', aisle: 'ButcherBox Freezer & Meats' },
+        { id: 'blueberries', label: 'Organic Blueberries', aisle: 'Produce & Berries' },
+        { id: 'eggs', label: 'Pasture-Raised Eggs', aisle: 'Dairy & Cultured (Cocojune & A2)' },
+        { id: 'bonebroth', label: 'Grass-Fed Beef Bone Broth', aisle: 'Broth & Cozy Pantry' }
+      ];
+
+      /* ======================================================
+         6. APP STATE (WITH GRACEFUL LOCALSTORAGE PERSISTENCE)
+      ====================================================== */
+      const STORAGE_KEY = 'bumpbox_blueberry_moonmilk_v1';
+
+      const defaultState = {
+        view: 'lauren',
+        mood: 'all',
+        category: 'all',
+        nutrientFilter: null,
+        activeSticker: 'kitty',
+        stamps: {
+          parfait: 'kitty',
+          ramen: 'sloth',
+          tacos: 'platypus'
+        },
+        box: {
+          parfait: 1,
+          ramen: 1
+        },
+        staples: ['cocojune', 'cloverA2', 'butcherbox', 'blueberries'],
+        note: 'Extra cozy broth and cold blueberries please ✨',
+        sentToTannen: false,
+        sentAt: null,
+        cookedIds: [],
+        checkedGroceries: {},
+        customGroceries: []
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(defaultState),
+            ...parsed,
+            stamps: { ...defaultState.stamps, ...(parsed.stamps || {}) },
+            box: parsed.box && typeof parsed.box === 'object' ? parsed.box : structuredClone(defaultState.box),
+            checkedGroceries: parsed.checkedGroceries || {},
+            customGroceries: Array.isArray(parsed.customGroceries) ? parsed.customGroceries : []
+          };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      let state = loadState();
+      let activeRecipeId = null;
+      let activeNutrientKey = null;
+      let toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage restrictions on sandboxed origins
+        }
+      }
+
+      /* ======================================================
+         7. MODERN WEB GUIDANCE: TOP-LAYER DIALOG EXIT & LIGHT-DISMISS FALLBACKS
+      ====================================================== */
+      let supportsDisplayTransition;
+      function canTransitionDisplay() {
+        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+        if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+          return false;
+        }
+        const probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return supportsDisplayTransition;
+      }
+
+      function supportsTopLayerExit() {
+        return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+      }
+
+      async function closeDialogSmooth(dialog) {
+        if (!dialog || !dialog.open) return;
+        if (!supportsTopLayerExit()) {
+          dialog.setAttribute('data-closing', '');
+          const animations = dialog.getAnimations({ subtree: true });
+          if (animations.length > 0) {
+            await Promise.race([
+              Promise.allSettled(animations.map((a) => a.finished)),
+              new Promise((r) => setTimeout(r, 450))
+            ]);
+          }
+          if (!dialog.hasAttribute('data-closing')) return;
+          dialog.removeAttribute('data-closing');
+        }
+        dialog.close();
+      }
+
+      // Wire cancel & light-dismiss fallback for all native <dialog> modals
+      function initDialogs() {
+        const dialogs = document.querySelectorAll('dialog');
+        const hasNativeClosedBy = 'closedBy' in HTMLDialogElement.prototype;
+
+        dialogs.forEach((dialog) => {
+          dialog.addEventListener('cancel', (event) => {
+            event.preventDefault();
+            closeDialogSmooth(dialog);
+          });
+
+          if (!hasNativeClosedBy && dialog.getAttribute('closedby') === 'any') {
+            const isOutside = (e) => {
+              const r = dialog.getBoundingClientRect();
+              return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            let pressedOutside = false;
+            dialog.addEventListener('pointerdown', (e) => {
+              pressedOutside = isOutside(e);
+            });
+            dialog.addEventListener('pointerup', (e) => {
+              if (pressedOutside && isOutside(e)) {
+                closeDialogSmooth(dialog);
+              }
+            });
+          }
+        });
+
+        document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.dataset.closeDialog);
+            closeDialogSmooth(target);
+          });
+        });
+      }
+
+      /* ======================================================
+         8. HELPERS
+      ====================================================== */
+      const $ = (sel) => document.querySelector(sel);
+      const getSticker = (id) => TEA_CREW.find((s) => s.id === id) || TEA_CREW[0];
+      const getDish = (id) => DISHES.find((d) => d.id === id);
+
+      function showToast(msg) {
+        const el = $('#toast');
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2500);
+      }
+
+      function getTotalBoxCount() {
+        return Object.values(state.box).reduce((sum, q) => sum + q, 0);
+      }
+
+      function updateBadges(bump = false) {
+        const count = getTotalBoxCount();
+        const headerBadge = $('#headerBoxCount');
+        const dockBadge = $('#dockBoxCount');
+        headerBadge.textContent = count;
+        dockBadge.textContent = count;
+        dockBadge.style.display = count > 0 ? 'grid' : 'none';
+
+        if (bump) {
+          headerBadge.classList.remove('bump');
+          void headerBadge.offsetWidth;
+          headerBadge.classList.add('bump');
+          setTimeout(() => headerBadge.classList.remove('bump'), 320);
+        }
+
+        const showDot = state.sentToTannen && count > 0;
+        $('#desktopOrderDot').classList.toggle('is-hidden', !showDot);
+        $('#mobileOrderDot').classList.toggle('is-hidden', !showDot);
+      }
+
+      /* ======================================================
+         9. RENDERING: TEA CREW STICKER TRAY & MARGIN STICKERS
+      ====================================================== */
+      function renderStickerTray() {
+        // Margin peeking stickers around Hero
+        document.querySelectorAll('.margin-sticker').forEach((btn) => {
+          const s = getSticker(btn.dataset.stickerPick);
+          btn.innerHTML = s.svg;
+        });
+
+        const row = $('#stickerTrayRow');
+        row.innerHTML = TEA_CREW.map((s) => {
+          const active = state.activeSticker === s.id;
+          return `
+            <button type="button" class="sticker-btn ${active ? 'is-active' : ''}" data-sticker-id="${s.id}" aria-pressed="${active}">
+              <span class="sticker-stamp-badge" aria-hidden="true"></span>
+              <span class="sticker-art">${s.svg}</span>
+              <span class="sticker-name">${s.name}</span>
+            </button>
+          `;
+        }).join('');
+
+        const current = getSticker(state.activeSticker);
+        $('#stickerNoteText').innerHTML = `
+          <span><strong>${current.nickname} the ${current.fullName || current.name}:</strong> “${current.note}”</span>
+        `;
+        $('#stickerModeTag').textContent = `✦ Stamp: ${current.name}`;
+      }
+
+      function selectSticker(id, announce = true) {
+        state.activeSticker = id;
+        saveState();
+        renderStickerTray();
+        if (announce) {
+          const s = getSticker(id);
+          showToast(`${s.nickname} selected — tap any meal corner to stamp!`);
+        }
+      }
+
+      /* ======================================================
+         10. RENDERING: SCRAPBOOK MEAL CARDS & FILTERS
+      ====================================================== */
+      function getFilteredDishes() {
+        return DISHES.filter((d) => {
+          const moodMatch = state.mood === 'all' || d.moods.includes(state.mood);
+          const catMatch = state.category === 'all' || d.category === state.category;
+          const nutMatch = !state.nutrientFilter || d.nutrients.includes(state.nutrientFilter);
+          return moodMatch && catMatch && nutMatch;
+        });
+      }
+
+      function renderFilters() {
+        document.querySelectorAll('.chip-mood').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.mood === state.mood));
+        });
+        document.querySelectorAll('.chip-cat').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.cat === state.category));
+        });
+        document.querySelectorAll('.nutrient-pill').forEach((btn) => {
+          btn.classList.toggle('is-filtering', btn.dataset.nutrient === state.nutrientFilter);
+        });
+
+        const banner = $('#activeNutrientBanner');
+        if (state.nutrientFilter) {
+          banner.hidden = false;
+          $('#activeNutrientName').textContent = state.nutrientFilter;
+        } else {
+          banner.hidden = true;
+        }
+      }
+
+      function renderMealGrid() {
+        const filtered = getFilteredDishes();
+        const grid = $('#mealGrid');
+        $('#journalCount').textContent = `${filtered.length} ${filtered.length === 1 ? 'ritual' : 'gentle rituals'}`;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-journal">
+              <h3>No dishes match that exact mix</h3>
+              <p>Try clearing one of the mood or constellation filters to see all 8 of Lauren's favorites.</p>
+              <button type="button" class="primary-cta" id="resetFiltersBtn">Show All 8 Dishes</button>
+            </div>
+          `;
+          $('#resetFiltersBtn').addEventListener('click', () => {
+            state.mood = 'all';
+            state.category = 'all';
+            state.nutrientFilter = null;
+            saveState();
+            renderFilters();
+            renderMealGrid();
+          });
+          return;
+        }
+
+        grid.innerHTML = filtered.map((dish) => {
+          const qty = state.box[dish.id] || 0;
+          const stampedId = state.stamps[dish.id];
+          const stamped = stampedId ? getSticker(stampedId) : null;
+          const activeStickerObj = getSticker(state.activeSticker);
+
+          return `
+            <article class="meal-card" data-dish-id="${dish.id}">
+              <button type="button"
+                class="card-stamp-btn ${stamped ? 'is-stamped' : ''}"
+                data-stamp-dish="${dish.id}"
+                aria-label="${stamped ? `Stamped with ${stamped.name}. Tap to change or remove sticker.` : `Stamp with ${activeStickerObj.name}`}"
+                title="${stamped ? `${stamped.name} sticker — tap to restamp or clear` : `Stamp with ${activeStickerObj.name}`}">
+                ${stamped
+                  ? stamped.svg
+                  : `<span class="stamp-placeholder"><span style="font-size:0.9rem;">✦</span><span style="font-size:0.56rem;letter-spacing:0.06em;text-transform:uppercase;">Stamp</span></span>`
+                }
+              </button>
+
+              <div class="meal-card-top">
+                <button type="button" class="meal-art-frame" data-open-recipe="${dish.id}" aria-label="Read ${dish.title} recipe">
+                  ${dish.art}
+                </button>
+                <div class="meal-meta-col">
+                  <div class="meal-kicker">
+                    <span>${dish.time}</span>
+                    <span class="dot" aria-hidden="true">·</span>
+                    <span>${dish.category}</span>
+                  </div>
+                  <button type="button" class="meal-title-btn" data-open-recipe="${dish.id}">
+                    ${dish.title}
+                  </button>
+                </div>
+              </div>
+
+              <p class="meal-desc">${dish.desc}</p>
+
+              <div class="meal-nutrients">
+                ${dish.nutrients.map((n) => `
+                  <button type="button" class="mini-nutrient" data-nutrient-open="${n}">
+                    <span class="spark" aria-hidden="true">✦</span>
+                    <span>${n}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="meal-footer">
+                <button type="button" class="read-recipe-link" data-open-recipe="${dish.id}">
+                  <span>📖 Recipe &amp; Book Note</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+                <button type="button" class="add-box-btn ${qty > 0 ? 'in-box' : ''}" data-add-box="${dish.id}">
+                  ${qty > 0 ? `✓ In Box (${qty})` : '+ Add to Box'}
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      /* ======================================================
+         11. NUTRIENT CONSTELLATION COMPANION MODAL
+      ====================================================== */
+      function openNutrientModal(nutrientKey) {
+        const info = NUTRIENTS[nutrientKey];
+        if (!info) return;
+        activeNutrientKey = nutrientKey;
+
+        $('#nutrientDialogTitle').textContent = info.title;
+        $('#nutrientDialogSub').textContent = info.subtitle;
+
+        const matchingDishes = DISHES.filter((d) => d.nutrients.includes(nutrientKey));
+
+        $('#nutrientDialogBody').innerHTML = `
+          <div class="companion-card">
+            <p>${info.takeaway}</p>
+            <p style="color:var(--primary-deep);font-weight:500;">✦ ${info.ritualTip}</p>
+            <div class="book-note-cite">${info.citation}</div>
+          </div>
+
+          <p class="recipe-section-label">On Lauren's Menu (${matchingDishes.length} Dishes)</p>
+          <div class="companion-dishes">
+            ${matchingDishes.map((d) => `
+              <button type="button" class="companion-dish-btn" data-jump-recipe="${d.id}">
+                <span>${d.title}</span>
+                <span style="color:var(--primary);font-size:0.78rem;white-space:nowrap;">${d.time} →</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        $('#filterByNutrientBtn').textContent =
+          state.nutrientFilter === nutrientKey
+            ? `Showing ${nutrientKey} Dishes`
+            : `Filter Journal by ${nutrientKey}`;
+
+        const dlg = $('#nutrientDialog');
+        if (!dlg.open) dlg.showModal();
+      }
+
+      /* ======================================================
+         12. RECIPE READER MODAL
+      ====================================================== */
+      function openRecipeModal(dishId) {
+        const dish = getDish(dishId);
+        if (!dish) return;
+        activeRecipeId = dishId;
+
+        $('#recipeDialogMeta').textContent = `${dish.time} · ${dish.category}`;
+        $('#recipeDialogTitle').textContent = dish.title;
+
+        const stampedId = state.stamps[dish.id] || null;
+
+        $('#recipeDialogBody').innerHTML = `
+          <div class="recipe-banner">
+            <div class="recipe-banner-art">${dish.art}</div>
+            <div>
+              <p style="margin:0 0 8px;font-size:0.86rem;color:var(--ink-muted);line-height:1.45;">${dish.desc}</p>
+              <div class="meal-nutrients">
+                ${dish.nutrients.map((n) => `
+                  <span class="mini-nutrient" style="cursor:default;"><span class="spark">✦</span>${n}</span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="recipe-sticker-picker">
+            <span class="recipe-sticker-picker-label">Tea Crew Sticker:</span>
+            <div class="mini-sticker-strip">
+              ${TEA_CREW.map((s) => `
+                <button type="button"
+                  class="mini-sticker-opt ${stampedId === s.id ? 'is-picked' : ''}"
+                  data-modal-stamp="${s.id}"
+                  title="Stamp ${s.name}"
+                  aria-label="Stamp with ${s.name}"
+                  aria-pressed="${stampedId === s.id}">
+                  ${s.svg}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <button type="button" class="book-note-toggle" id="recipeBookNoteBtn" aria-expanded="false" aria-controls="recipeBookNotePanel">
+            <span>📖 Real Food Book Note</span>
+            <span class="book-note-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="book-note-panel" id="recipeBookNotePanel" hidden>
+            <div>${dish.bookNote}</div>
+            <div class="book-note-cite">— Real Food for Pregnancy Companion</div>
+          </div>
+
+          <p class="recipe-section-label">Ingredients</p>
+          <ul class="ingredient-list">
+            ${dish.ingredients.map((ing) => `
+              <li>
+                <label class="ingredient-item">
+                  <input type="checkbox" />
+                  <span>${ing.name}</span>
+                </label>
+              </li>
+            `).join('')}
+          </ul>
+
+          <p class="recipe-section-label">Gentle Method</p>
+          <ol class="steps-list">
+            ${dish.steps.map((step) => `<li><span>${step}</span></li>`).join('')}
+          </ol>
+        `;
+
+        syncRecipeAddButton();
+
+        // Book note disclosure
+        const noteBtn = $('#recipeBookNoteBtn');
+        const notePanel = $('#recipeBookNotePanel');
+        noteBtn.addEventListener('click', () => {
+          const open = noteBtn.getAttribute('aria-expanded') === 'true';
+          noteBtn.setAttribute('aria-expanded', String(!open));
+          notePanel.hidden = open;
+        });
+
+        // Sticker stamp inside modal
+        $('#recipeDialogBody').querySelectorAll('[data-modal-stamp]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sid = btn.dataset.modalStamp;
+            if (state.stamps[dish.id] === sid) {
+              delete state.stamps[dish.id];
+              showToast('Sticker lifted gently');
+            } else {
+              state.stamps[dish.id] = sid;
+              state.activeSticker = sid;
+              showToast(`Stamped with ${getSticker(sid).name} ✦`);
+            }
+            saveState();
+            renderStickerTray();
+            renderMealGrid();
+            renderTannenKitchen();
+            openRecipeModal(dish.id);
+          });
+        });
+
+        const dlg = $('#recipeDialog');
+        if (!dlg.open) dlg.showModal();
+      }
+
+      function syncRecipeAddButton() {
+        if (!activeRecipeId) return;
+        const qty = state.box[activeRecipeId] || 0;
+        const btn = $('#recipeAddBoxBtn');
+        btn.textContent = qty > 0 ? `+ Add Another (${qty} in Box)` : '+ Add to Box';
+      }
+
+      /* ======================================================
+         13. MY BOX JOURNAL DRAWER
+      ====================================================== */
+      function renderBoxDrawer() {
+        const entries = Object.entries(state.box).filter(([, q]) => q > 0);
+        const totalMeals = getTotalBoxCount();
+        $('#boxDialogSub').textContent = totalMeals > 0
+          ? `${totalMeals} ${totalMeals === 1 ? 'meal' : 'meals'} ready for Tannen`
+          : 'Tap any dish in your journal to fill your Box';
+
+        const listEl = $('#boxItemsContainer');
+        if (entries.length === 0) {
+          listEl.innerHTML = `
+            <div style="padding:18px;border-radius:16px;border:1px dashed var(--gold-hairline);text-align:center;color:var(--ink-muted);font-size:0.84rem;margin-bottom:14px;">
+              Your Box is resting empty. Add a cozy dish from Lauren's Journal anytime.
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = entries.map(([dishId, qty]) => {
+            const d = getDish(dishId);
+            if (!d) return '';
+            const stamped = state.stamps[dishId] ? getSticker(state.stamps[dishId]) : null;
+            return `
+              <div class="box-item-row">
+                <div style="width:46px;height:36px;flex-shrink:0;border-radius:10px;background:#FFF7EE;border:1px solid rgba(213,165,91,0.2);overflow:hidden;">
+                  ${d.art}
+                </div>
+                <div class="box-item-info">
+                  <div class="box-item-name">${d.title}</div>
+                  <div class="box-item-meta">${d.time} · ${d.category}${stamped ? ` · ${stamped.nickname} stamped` : ''}</div>
+                </div>
+                <div class="qty-stepper" aria-label="Quantity for ${d.title}">
+                  <button type="button" class="qty-btn" data-box-dec="${dishId}" aria-label="Decrease quantity">−</button>
+                  <span class="qty-val">${qty}</span>
+                  <button type="button" class="qty-btn" data-box-inc="${dishId}" aria-label="Increase quantity">+</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Staples shelf
+        $('#boxStaplesContainer').innerHTML = STAPLES.map((st) => {
+          const on = state.staples.includes(st.id);
+          return `
+            <button type="button" class="staple-toggle" data-staple-toggle="${st.id}" aria-pressed="${on}">
+              <span>${on ? '✓' : '+'}</span>
+              <span>${st.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        $('#tannenNoteInput').value = state.note || '';
+        $('#boxFooterSummary').textContent = `${totalMeals} ${totalMeals === 1 ? 'meal' : 'meals'} · ${state.staples.length} staples`;
+
+        const sendBtn = $('#sendToTannenBtn');
+        sendBtn.disabled = totalMeals === 0 && state.staples.length === 0;
+        sendBtn.style.opacity = sendBtn.disabled ? '0.5' : '1';
+      }
+
+      function openBoxDrawer() {
+        $('#sentBanner').hidden = !state.sentToTannen;
+        renderBoxDrawer();
+        const dlg = $('#boxDialog');
+        if (!dlg.open) dlg.showModal();
+      }
+
+      /* ======================================================
+         14. TANNEN'S KITCHEN & DYNAMIC CHECKABLE GROCERY AISLES
+      ====================================================== */
+      function buildGroceryAisles() {
+        const aisleOrder = [
+          'ButcherBox Freezer & Meats',
+          'Dairy & Cultured (Cocojune & A2)',
+          'Produce & Berries',
+          'Broth & Cozy Pantry'
+        ];
+        const map = new Map(aisleOrder.map((a) => [a, []]));
+        const seen = new Set();
+
+        const addItem = (aisle, name, source) => {
+          const key = `${aisle}::${name.toLowerCase()}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          if (!map.has(aisle)) map.set(aisle, []);
+          map.get(aisle).push({ id: key, name, source });
+        };
+
+        // Add selected staples first
+        state.staples.forEach((stId) => {
+          const st = STAPLES.find((s) => s.id === stId);
+          if (st) addItem(st.aisle, st.label, 'Staple');
+        });
+
+        // Add ingredients from Lauren's boxed meals
+        Object.entries(state.box).forEach(([dishId, qty]) => {
+          if (qty <= 0) return;
+          const dish = getDish(dishId);
+          if (!dish) return;
+          dish.ingredients.forEach((ing) => {
+            addItem(ing.aisle, ing.name, dish.category);
+          });
+        });
+
+        // Add Tannen's custom extra items
+        state.customGroceries.forEach((itemName) => {
+          addItem('Broth & Cozy Pantry', itemName, 'Added');
+        });
+
+        return [...map.entries()].filter(([, items]) => items.length > 0);
+      }
+
+      function renderTannenKitchen() {
+        const entries = Object.entries(state.box).filter(([, q]) => q > 0);
+        const totalMeals = getTotalBoxCount();
+        const totalMins = entries.reduce((sum, [id, q]) => sum + ((getDish(id)?.mins || 0) * q), 0);
+
+        // Status banner
+        const badge = $('#kitchenOrderStateBadge');
+        if (state.sentToTannen) {
+          badge.textContent = `✦ Sent by Lauren${state.sentAt ? ` · ${state.sentAt}` : ''}`;
+          badge.classList.add('sent');
+        } else {
+          badge.textContent = 'Live Draft from Lauren’s Box';
+          badge.classList.remove('sent');
+        }
+
+        $('#kitchenLeadSticker').innerHTML = getSticker(state.activeSticker).svg;
+        $('#kitchenNoteQuote').textContent = state.note?.trim()
+          ? `“${state.note.trim()}”`
+          : '“No special note yet — anything warm & cozy sounds lovely.”';
+
+        $('#kitchenPrepMeta').textContent = `${totalMeals} ${totalMeals === 1 ? 'dish' : 'dishes'} · ~${totalMins}m`;
+
+        // Order list
+        const orderEl = $('#kitchenOrderList');
+        if (entries.length === 0) {
+          orderEl.innerHTML = `
+            <div style="padding:20px;border-radius:16px;border:1px dashed var(--gold-hairline);text-align:center;color:var(--ink-muted);font-size:0.86rem;">
+              No meals queued yet. Open Lauren's Box to pick tonight's cravings.
+            </div>
+          `;
+        } else {
+          orderEl.innerHTML = entries.map(([dishId, qty]) => {
+            const dish = getDish(dishId);
+            if (!dish) return '';
+            const cooked = state.cookedIds.includes(dishId);
+            const stamped = state.stamps[dishId] ? getSticker(state.stamps[dishId]) : null;
+            return `
+              <div class="order-item ${cooked ? 'is-cooked' : ''}">
+                <button type="button" class="cook-check" data-toggle-cooked="${dishId}" aria-label="Mark ${dish.title} as ${cooked ? 'not ready' : 'ready'}" aria-pressed="${cooked}">
+                  ✓
+                </button>
+                <div class="order-item-body">
+                  <div class="order-item-title">${dish.title} ${qty > 1 ? `<span style="color:var(--primary);font-size:0.9rem;">×${qty}</span>` : ''}</div>
+                  <div class="order-item-sub">
+                    <span>${dish.time}</span>
+                    <span>·</span>
+                    <span>${dish.category}</span>
+                    ${cooked ? '<span style="color:var(--primary);font-weight:700;">· Ready to serve</span>' : ''}
+                  </div>
+                </div>
+                <div class="order-item-actions">
+                  ${stamped ? `<span class="order-sticker-mini" title="Lauren stamped ${stamped.name}">${stamped.svg}</span>` : ''}
+                  <button type="button" class="ghost-btn" data-open-recipe="${dishId}">Recipe</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Staples tags
+        const staplesEl = $('#kitchenStaplesList');
+        if (state.staples.length === 0) {
+          staplesEl.innerHTML = '<span style="font-size:0.8rem;color:var(--ink-subtle);">No extra staples selected</span>';
+        } else {
+          staplesEl.innerHTML = state.staples.map((id) => {
+            const st = STAPLES.find((s) => s.id === id);
+            return st ? `<span class="staple-tag">✦ ${st.label}</span>` : '';
+          }).join('');
+        }
+
+        // Grocery Aisles
+        const aisles = buildGroceryAisles();
+        let totalItems = 0;
+        let checkedItems = 0;
+
+        const container = $('#groceryAislesContainer');
+        if (aisles.length === 0) {
+          container.innerHTML = '<p style="font-size:0.86rem;color:var(--ink-muted);">Add a meal or staple to generate checkable grocery aisles.</p>';
+        } else {
+          container.innerHTML = aisles.map(([aisleName, items]) => {
+            totalItems += items.length;
+            const rows = items.map((item) => {
+              const checked = Boolean(state.checkedGroceries[item.id]);
+              if (checked) checkedItems++;
+              return `
+                <li>
+                  <label class="grocery-row ${checked ? 'is-checked' : ''}">
+                    <input type="checkbox" data-grocery-id="${encodeURIComponent(item.id)}" ${checked ? 'checked' : ''} />
+                    <span class="grocery-item-text">${item.name}</span>
+                    <span class="grocery-source">${item.source}</span>
+                  </label>
+                </li>
+              `;
+            }).join('');
+
+            return `
+              <div class="aisle-block">
+                <h3 class="aisle-name"><span style="color:var(--gold);">✦</span> ${aisleName}</h3>
+                <ul class="aisle-list">${rows}</ul>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const pct = totalItems > 0 ? Math.round((checkedItems / totalItems) * 100) : 0;
+        $('#groceryProgressText').textContent = `${checkedItems} of ${totalItems} gathered`;
+        $('#groceryProgressFill').style.width = `${pct}%`;
+      }
+
+      /* ======================================================
+         15. VIEW SWITCHING WITH MILK-SWIRL TRANSITION
+      ====================================================== */
+      function switchView(nextView, animate = true) {
+        if (nextView !== 'lauren' && nextView !== 'tannen') return;
+        const changing = state.view !== nextView;
+        state.view = nextView;
+        saveState();
+
+        const apply = () => {
+          $('#view-lauren').hidden = nextView !== 'lauren';
+          $('#view-tannen').hidden = nextView !== 'tannen';
+
+          $('#tabLauren').setAttribute('aria-selected', String(nextView === 'lauren'));
+          $('#tabTannen').setAttribute('aria-selected', String(nextView === 'tannen'));
+          $('#dockLauren').classList.toggle('is-active', nextView === 'lauren');
+          $('#dockTannen').classList.toggle('is-active', nextView === 'tannen');
+
+          if (nextView === 'tannen') {
+            renderTannenKitchen();
+          }
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        };
+
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (animate && changing && !prefersReduced) {
+          const veil = $('#milkSwirlVeil');
+          veil.classList.add('is-swirling');
+          setTimeout(() => {
+            apply();
+            requestAnimationFrame(() => veil.classList.remove('is-swirling'));
+          }, 170);
+        } else {
+          apply();
+        }
+      }
+
+      /* ======================================================
+         16. EVENT WIRING
+      ====================================================== */
+      function bindEvents() {
+        // View switchers (desktop + mobile + brand home)
+        document.querySelectorAll('[data-view]').forEach((btn) => {
+          btn.addEventListener('click', () => switchView(btn.dataset.view, true));
+        });
+        $('#brandHomeBtn').addEventListener('click', () => switchView('lauren', true));
+
+        // Open My Box drawer
+        $('#openBoxBtn').addEventListener('click', openBoxDrawer);
+        $('#dockBox').addEventListener('click', openBoxDrawer);
+        $('#kitchenEditBoxBtn').addEventListener('click', openBoxDrawer);
+
+        // Hero medallion opens Cocojune Blueberry Parfait recipe
+        $('#heroParfaitTrigger').addEventListener('click', () => openRecipeModal('parfait'));
+
+        // Margin peeking stickers
+        document.querySelectorAll('.margin-sticker').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectSticker(btn.dataset.stickerPick, false);
+            const s = getSticker(btn.dataset.stickerPick);
+            showToast(`${s.nickname}: “${s.note}”`);
+          });
+        });
+
+        // Sticker tray click
+        $('#stickerTrayRow').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-sticker-id]');
+          if (!btn) return;
+          selectSticker(btn.dataset.stickerId, true);
+        });
+
+        // Nutrient Constellation pills
+        $('#constellationBar').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-nutrient]');
+          if (!btn) return;
+          openNutrientModal(btn.dataset.nutrient);
+        });
+
+        // Filter by nutrient from Book Companion modal
+        $('#filterByNutrientBtn').addEventListener('click', () => {
+          if (!activeNutrientKey) return;
+          state.nutrientFilter = activeNutrientKey;
+          saveState();
+          renderFilters();
+          renderMealGrid();
+          closeDialogSmooth($('#nutrientDialog'));
+          showToast(`Showing dishes rich in ${activeNutrientKey} ✦`);
+          $('#mealGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        // Jump to recipe from Book Companion modal
+        $('#nutrientDialogBody').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-jump-recipe]');
+          if (!btn) return;
+          const dishId = btn.dataset.jumpRecipe;
+          closeDialogSmooth($('#nutrientDialog')).then(() => openRecipeModal(dishId));
+        });
+
+        // Clear active nutrient filter
+        $('#clearNutrientBtn').addEventListener('click', () => {
+          state.nutrientFilter = null;
+          saveState();
+          renderFilters();
+          renderMealGrid();
+        });
+
+        // Mood & Dietary filter chips
+        document.querySelectorAll('.chip-mood').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.mood = btn.dataset.mood;
+            saveState();
+            renderFilters();
+            renderMealGrid();
+          });
+        });
+
+        document.querySelectorAll('.chip-cat').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.category = btn.dataset.cat;
+            saveState();
+            renderFilters();
+            renderMealGrid();
+          });
+        });
+
+        // Meal Grid delegated actions (Stamp, Open Recipe, Nutrient pill, Add to Box)
+        $('#mealGrid').addEventListener('click', (e) => {
+          const stampBtn = e.target.closest('[data-stamp-dish]');
+          if (stampBtn) {
+            const dishId = stampBtn.dataset.stampDish;
+            const active = state.activeSticker;
+            if (state.stamps[dishId] === active) {
+              delete state.stamps[dishId];
+              showToast('Sticker gently lifted');
+            } else {
+              state.stamps[dishId] = active;
+              showToast(`Stamped with ${getSticker(active).name} ✦`);
+            }
+            saveState();
+            renderMealGrid();
+            const refreshed = document.querySelector(`[data-stamp-dish="${dishId}"]`);
+            if (refreshed && state.stamps[dishId]) {
+              refreshed.classList.add('stamp-pop');
+            }
+            return;
+          }
+
+          const nutBtn = e.target.closest('[data-nutrient-open]');
+          if (nutBtn) {
+            openNutrientModal(nutBtn.dataset.nutrientOpen);
+            return;
+          }
+
+          const addBtn = e.target.closest('[data-add-box]');
+          if (addBtn) {
+            const dishId = addBtn.dataset.addBox;
+            const dish = getDish(dishId);
+            state.box[dishId] = (state.box[dishId] || 0) + 1;
+            state.sentToTannen = false;
+            saveState();
+            updateBadges(true);
+            renderMealGrid();
+            showToast(`Added ${dish.title.split('&')[0].trim()} to My Box ✦`);
+            return;
+          }
+
+          const openBtn = e.target.closest('[data-open-recipe]');
+          if (openBtn) {
+            openRecipeModal(openBtn.dataset.openRecipe);
+          }
+        });
+
+        // Recipe modal "+ Add to Box"
+        $('#recipeAddBoxBtn').addEventListener('click', () => {
+          if (!activeRecipeId) return;
+          const dish = getDish(activeRecipeId);
+          state.box[activeRecipeId] = (state.box[activeRecipeId] || 0) + 1;
+          state.sentToTannen = false;
+          saveState();
+          updateBadges(true);
+          renderMealGrid();
+          syncRecipeAddButton();
+          showToast(`Added ${dish.title.split('&')[0].trim()} to My Box ✦`);
+        });
+
+        // My Box Drawer interactions
+        $('#boxItemsContainer').addEventListener('click', (e) => {
+          const inc = e.target.closest('[data-box-inc]');
+          const dec = e.target.closest('[data-box-dec]');
+          if (inc) {
+            const id = inc.dataset.boxInc;
+            state.box[id] = (state.box[id] || 0) + 1;
+            state.sentToTannen = false;
+            $('#sentBanner').hidden = true;
+            saveState();
+            updateBadges(true);
+            renderBoxDrawer();
+            renderMealGrid();
+          } else if (dec) {
+            const id = dec.dataset.boxDec;
+            const next = (state.box[id] || 0) - 1;
+            if (next <= 0) {
+              delete state.box[id];
+            } else {
+              state.box[id] = next;
+            }
+            state.sentToTannen = false;
+            $('#sentBanner').hidden = true;
+            saveState();
+            updateBadges();
+            renderBoxDrawer();
+            renderMealGrid();
+          }
+        });
+
+        $('#boxStaplesContainer').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-staple-toggle]');
+          if (!btn) return;
+          const id = btn.dataset.stapleToggle;
+          if (state.staples.includes(id)) {
+            state.staples = state.staples.filter((s) => s !== id);
+          } else {
+            state.staples.push(id);
+          }
+          state.sentToTannen = false;
+          $('#sentBanner').hidden = true;
+          saveState();
+          renderBoxDrawer();
+        });
+
+        $('#tannenNoteInput').addEventListener('input', (e) => {
+          state.note = e.target.value;
+          saveState();
+        });
+
+        document.querySelectorAll('[data-quick-note]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            state.note = chip.dataset.quickNote;
+            $('#tannenNoteInput').value = state.note;
+            saveState();
+          });
+        });
+
+        // Send to Tannen CTA
+        $('#sendToTannenBtn').addEventListener('click', () => {
+          state.note = $('#tannenNoteInput').value.trim();
+          state.sentToTannen = true;
+          const now = new Date();
+          state.sentAt = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          saveState();
+          updateBadges(true);
+          renderTannenKitchen();
+          $('#sentBanner').hidden = false;
+          $('#sentBanner').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          showToast("Sent to Tannen's Kitchen ✦");
+        });
+
+        $('#goToTannenBtn').addEventListener('click', () => {
+          closeDialogSmooth($('#boxDialog')).then(() => switchView('tannen', true));
+        });
+
+        // Tannen's Kitchen Order actions (mark cooked / open recipe)
+        $('#kitchenOrderList').addEventListener('click', (e) => {
+          const toggle = e.target.closest('[data-toggle-cooked]');
+          if (toggle) {
+            const id = toggle.dataset.toggleCooked;
+            if (state.cookedIds.includes(id)) {
+              state.cookedIds = state.cookedIds.filter((c) => c !== id);
+            } else {
+              state.cookedIds.push(id);
+              showToast('Marked ready for Lauren ✦');
+            }
+            saveState();
+            renderTannenKitchen();
+            return;
+          }
+
+          const recipeBtn = e.target.closest('[data-open-recipe]');
+          if (recipeBtn) {
+            openRecipeModal(recipeBtn.dataset.openRecipe);
+          }
+        });
+
+        // Grocery Aisle checkboxes
+        $('#groceryAislesContainer').addEventListener('change', (e) => {
+          const cb = e.target.closest('[data-grocery-id]');
+          if (!cb) return;
+          const key = decodeURIComponent(cb.dataset.groceryId);
+          state.checkedGroceries[key] = cb.checked;
+          saveState();
+          renderTannenKitchen();
+        });
+
+        $('#clearGroceryChecksBtn').addEventListener('click', () => {
+          state.checkedGroceries = {};
+          saveState();
+          renderTannenKitchen();
+          showToast('Grocery checkmarks cleared');
+        });
+
+        $('#addGroceryForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = $('#customGroceryInput');
+          const val = input.value.trim();
+          if (!val) return;
+          state.customGroceries.push(val);
+          input.value = '';
+          saveState();
+          renderTannenKitchen();
+          showToast(`Added "${val}" to Pantry aisle`);
+        });
+      }
+
+      /* ======================================================
+         17. INIT
+      ====================================================== */
+      initDialogs();
+      renderStickerTray();
+      renderFilters();
+      renderMealGrid();
+      updateBadges(false);
+      switchView(state.view, false);
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>

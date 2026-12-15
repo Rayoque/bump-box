@@ -1,0 +1,4211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BumpBox — Pistachio Caravan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,50..100,400..700;1,9..144,50..100,400..600&family=Nunito+Sans:ital,opsz,wght@0,6..12,400..800;1,6..12,400..600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #F5F0DC;
+      --bg-warm: #EDE6CC;
+      --card: #FFFDF2;
+      --card-tint: #FAF6E5;
+      --primary: #176B56;
+      --primary-deep: #0E4B3B;
+      --primary-mid: #1E7D65;
+      --primary-soft: #E4EFE8;
+      --accent: #A8BC72;
+      --accent-deep: #7B9247;
+      --accent-soft: #EFF4DF;
+      --gold: #C99137;
+      --gold-light: #E8C06C;
+      --gold-soft: #FBF1DA;
+      --ink: #253F34;
+      --ink-muted: #516A5F;
+      --ink-faint: #7B9186;
+      --border: rgba(23, 107, 86, 0.14);
+      --border-strong: rgba(23, 107, 86, 0.24);
+      --border-gold: rgba(201, 145, 55, 0.42);
+      --shadow-soft: 0 10px 28px rgba(37, 63, 52, 0.07), 0 2px 6px rgba(37, 63, 52, 0.04);
+      --shadow-card: 0 6px 20px rgba(37, 63, 52, 0.06), 0 1px 3px rgba(37, 63, 52, 0.04);
+      --shadow-lift: 0 16px 36px rgba(23, 107, 86, 0.14), 0 4px 10px rgba(37, 63, 52, 0.06);
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius-arch: 160px 160px 24px 24px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.48, 0.64, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+      background-color: var(--bg);
+    }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(168, 188, 114, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(201, 145, 55, 0.14), transparent 34%),
+        radial-gradient(circle at 50% 85%, rgba(23, 107, 86, 0.07), transparent 46%);
+      min-height: 100dvh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Subtle artisanal botanical linen texture overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.32;
+      background-image:
+        radial-gradient(rgba(37, 63, 52, 0.05) 0.75px, transparent 0.75px);
+      background-size: 18px 18px;
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible,
+    summary:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2.5px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* ==================== APP SHELL ==================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ==================== TOP HEADER ==================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      margin: 0 -16px 14px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+      background: rgba(245, 240, 220, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(201, 145, 55, 0.2);
+    }
+
+    .top-header-inner {
+      max-width: 1088px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 19px 19px 8px 8px;
+      background: linear-gradient(155deg, var(--primary-mid), var(--primary-deep));
+      border: 1.5px solid var(--gold-light);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(23, 107, 86, 0.22);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.18rem;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      font-variation-settings: "SOFT" 80, "opsz" 32;
+    }
+
+    .brand-tagline {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 2px rgba(37, 63, 52, 0.05);
+    }
+
+    .mode-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: background 0.22s var(--ease-out), color 0.22s var(--ease-out), transform 0.16s ease;
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--card);
+      box-shadow: 0 3px 10px rgba(23, 107, 86, 0.25);
+    }
+
+    .header-box-pill {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--card);
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 5px 14px rgba(23, 107, 86, 0.24);
+      transition: transform 0.2s var(--ease-spring), background 0.2s ease;
+    }
+
+    .header-box-pill:hover {
+      background: var(--primary-deep);
+      transform: translateY(-1px);
+    }
+
+    .box-count-badge {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #FFFDF2;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    /* ==================== ASYMMETRIC DASHBOARD LAYOUT ==================== */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* ==================== BOHEMIAN ARCH BOTANICAL HERO ==================== */
+    .garden-hero-frame {
+      position: relative;
+      padding: 10px;
+      border-radius: 170px 170px 32px 32px;
+      background: linear-gradient(180deg, rgba(255, 253, 242, 0.96), rgba(250, 244, 222, 0.94));
+      border: 1.5px solid var(--border-gold);
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* Delicate embroidered boho dashed inner frame */
+    .garden-hero-frame::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 166px 166px 28px 28px;
+      border: 1px dashed rgba(201, 145, 55, 0.42);
+      pointer-events: none;
+    }
+
+    .garden-arch {
+      position: relative;
+      border-radius: var(--radius-arch);
+      min-height: 392px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(168, 188, 114, 0.22), transparent 52%),
+        radial-gradient(circle at 50% 88%, rgba(201, 145, 55, 0.16), transparent 46%),
+        linear-gradient(175deg, #15624F 0%, #176B56 42%, #0E4A3B 100%);
+      color: var(--card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 46px 56px 118px;
+      isolation: isolate;
+      transition: filter 0.45s ease;
+    }
+
+    .garden-arch.disco-active {
+      background:
+        radial-gradient(circle at 30% 22%, rgba(232, 192, 108, 0.36), transparent 45%),
+        radial-gradient(circle at 75% 30%, rgba(240, 86, 143, 0.28), transparent 45%),
+        radial-gradient(circle at 50% 82%, rgba(168, 188, 114, 0.3), transparent 50%),
+        linear-gradient(175deg, #16595A 0%, #1F4E5F 48%, #15363E 100%);
+    }
+
+    /* Botanical constellation & background leaves SVG */
+    .garden-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .garden-fg-leaves {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .hero-copy-zone {
+      position: relative;
+      z-index: 3;
+      max-width: 245px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .week-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 253, 242, 0.13);
+      border: 1px solid rgba(232, 192, 108, 0.48);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #FBF1DA;
+      backdrop-filter: blur(4px);
+    }
+
+    .week-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      box-shadow: 0 0 8px var(--gold-light);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.52rem, 5.2vw, 1.92rem);
+      font-weight: 500;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: #FFFDF2;
+      text-shadow: 0 2px 16px rgba(9, 44, 34, 0.35);
+      font-variation-settings: "SOFT" 90, "opsz" 48;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: #F2D28B;
+      font-weight: 500;
+    }
+
+    .hero-sub {
+      font-size: 0.8rem;
+      line-height: 1.42;
+      color: rgba(255, 253, 242, 0.85);
+      max-width: 220px;
+    }
+
+    .garden-sprout-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(14, 75, 59, 0.58);
+      border: 1px solid rgba(168, 188, 114, 0.45);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #EBF5D3;
+    }
+
+    .sprout-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .sprout-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50% 0 50% 0;
+      transform: rotate(-12deg);
+      background: rgba(255, 253, 242, 0.22);
+      border: 1px solid rgba(232, 192, 108, 0.45);
+      transition: background 0.35s var(--ease-spring), transform 0.35s var(--ease-spring);
+    }
+
+    .sprout-dot.grown {
+      background: var(--accent);
+      border-color: var(--gold-light);
+      transform: rotate(-12deg) scale(1.18);
+      box-shadow: 0 0 8px rgba(168, 188, 114, 0.65);
+    }
+
+    /* Leaf sway & unfurl animations */
+    .leaf-sway-a {
+      transform-origin: bottom center;
+      animation: leafSwayA 6.4s ease-in-out infinite;
+    }
+    .leaf-sway-b {
+      transform-origin: bottom left;
+      animation: leafSwayB 7.8s ease-in-out infinite;
+    }
+    .leaf-sway-c {
+      transform-origin: bottom right;
+      animation: leafSwayC 5.9s ease-in-out infinite;
+    }
+    .star-twinkle {
+      animation: starTwinkle 4.2s ease-in-out infinite;
+    }
+    .star-twinkle-delay {
+      animation: starTwinkle 5.1s ease-in-out 1.4s infinite;
+    }
+
+    .growth-leaf {
+      opacity: 0.16;
+      transform: scale(0.55);
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-spring);
+    }
+    .growth-leaf.bloomed {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @keyframes leafSwayA {
+      0%, 100% { transform: rotate(-2.2deg); }
+      50% { transform: rotate(2.6deg); }
+    }
+    @keyframes leafSwayB {
+      0%, 100% { transform: rotate(2.4deg); }
+      50% { transform: rotate(-2.5deg); }
+    }
+    @keyframes leafSwayC {
+      0%, 100% { transform: rotate(-1.6deg) translateY(0px); }
+      50% { transform: rotate(2.1deg) translateY(-2px); }
+    }
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* ==================== PEEKING TEA CREW IN THE GARDEN ==================== */
+    .garden-critter {
+      position: absolute;
+      z-index: 4;
+      width: 66px;
+      height: 66px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      transition: transform 0.32s var(--ease-spring), filter 0.25s ease;
+      filter: drop-shadow(0 6px 10px rgba(8, 36, 28, 0.34));
+    }
+
+    .garden-critter:hover,
+    .garden-critter:focus-visible {
+      z-index: 8;
+      transform: translateY(-7px) scale(1.12);
+      filter: drop-shadow(0 10px 16px rgba(8, 36, 28, 0.46));
+    }
+
+    .garden-critter.active-critter {
+      z-index: 8;
+      transform: translateY(-6px) scale(1.1);
+      filter: drop-shadow(0 0 14px rgba(232, 192, 108, 0.7));
+    }
+
+    .garden-critter svg {
+      width: 56px;
+      height: 56px;
+      overflow: visible;
+    }
+
+    /* Tiny sparkle badge indicating tap-ability */
+    .critter-tag {
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 253, 242, 0.94);
+      color: var(--primary-deep);
+      border: 1px solid var(--border-gold);
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(14, 75, 59, 0.22);
+      pointer-events: none;
+    }
+
+    /* Specific hiding perches nestled around the emerald arch foliage */
+    .critter-sloth {
+      top: 108px;
+      left: 6px;
+      animation: critterBob 4.8s ease-in-out infinite;
+    }
+    .critter-owl {
+      top: 98px;
+      right: 8px;
+      animation: critterBob 5.3s ease-in-out 0.7s infinite;
+    }
+    .critter-kitty {
+      bottom: 22px;
+      left: 16px;
+      animation: critterBob 4.4s ease-in-out 0.3s infinite;
+    }
+    .critter-platypus {
+      bottom: 14px;
+      left: 50%;
+      margin-left: -33px;
+      animation: critterBob 5.0s ease-in-out 1.1s infinite;
+    }
+    .critter-hippo {
+      bottom: 20px;
+      right: 16px;
+      animation: critterBob 4.6s ease-in-out 0.5s infinite;
+    }
+
+    @keyframes critterBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Mini Disco rave bounce + neon shades */
+    .garden-arch.disco-active .garden-critter {
+      animation: discoHop 0.62s ease-in-out infinite alternate;
+    }
+    .garden-arch.disco-active .critter-owl { animation-delay: 0.1s; }
+    .garden-arch.disco-active .critter-kitty { animation-delay: 0.2s; }
+    .garden-arch.disco-active .critter-platypus { animation-delay: 0.3s; }
+    .garden-arch.disco-active .critter-hippo { animation-delay: 0.15s; }
+
+    @keyframes discoHop {
+      from { transform: translateY(0) rotate(-6deg) scale(1); }
+      to { transform: translateY(-10px) rotate(6deg) scale(1.08); }
+    }
+
+    .rave-shades {
+      display: none;
+    }
+    .garden-arch.disco-active .rave-shades {
+      display: block;
+    }
+
+    .disco-sparkle-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .garden-arch.disco-active .disco-sparkle-layer {
+      opacity: 1;
+    }
+
+    .garden-hint-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px 4px;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .garden-hint-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .garden-disco-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      color: #875B14;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+    .garden-disco-pill.visible {
+      display: inline-flex;
+    }
+
+    /* ==================== TEA CREW RITUAL CARD (INLINE INTERACTIVE) ==================== */
+    .ritual-card {
+      margin-top: 10px;
+      background: var(--card);
+      border: 1.5px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      box-shadow: var(--shadow-card);
+      display: none;
+      animation: fadeSlideUp 0.28s var(--ease-out);
+      position: relative;
+    }
+
+    .ritual-card.open {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ritual-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .ritual-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ritual-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ritual-avatar svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .ritual-eyebrow {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+
+    .ritual-title {
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.18;
+    }
+
+    .ritual-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .ritual-close:hover {
+      background: var(--bg-warm);
+      color: var(--ink);
+    }
+
+    .ritual-body {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+      line-height: 1.48;
+    }
+
+    .ritual-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hydration-cups {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0 12px;
+    }
+
+    .cup-btn {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: all 0.22s var(--ease-spring);
+    }
+
+    .cup-btn.filled {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--ink);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(201, 145, 55, 0.18);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--card);
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(23, 107, 86, 0.22);
+      transition: transform 0.18s var(--ease-spring), background 0.18s ease;
+    }
+    .btn-primary:hover {
+      background: var(--primary-deep);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .btn-secondary:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-deep);
+    }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #D39B3E, #B97E24);
+      color: #FFFDF2;
+      font-size: 0.82rem;
+      font-weight: 800;
+      box-shadow: 0 5px 14px rgba(201, 145, 55, 0.3);
+      transition: transform 0.18s var(--ease-spring), filter 0.18s ease;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    /* ==================== WEEKLY MEAL PLANNER STRIP (MON-THU) ==================== */
+    .planner-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 15px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .planner-section::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 2px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--gold) 0 6px,
+        transparent 6px 12px
+      );
+      opacity: 0.45;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .section-meta {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .section-link {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      transition: background 0.18s ease;
+    }
+    .section-link:hover {
+      background: #D6E7DC;
+    }
+
+    .planner-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .day-slot {
+      position: relative;
+      min-height: 92px;
+      border-radius: 16px 16px 14px 14px;
+      padding: 9px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      transition: transform 0.22s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .day-slot.empty {
+      background: rgba(245, 240, 220, 0.58);
+      border: 1.5px dashed rgba(23, 107, 86, 0.26);
+      color: var(--ink-faint);
+    }
+    .day-slot.empty:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .day-slot.filled {
+      background: linear-gradient(180deg, #F4F8EC, #FFFDF2);
+      border: 1.5px solid rgba(168, 188, 114, 0.65);
+      box-shadow: 0 4px 12px rgba(23, 107, 86, 0.08);
+    }
+    .day-slot.filled:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .day-slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .day-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .day-slot.filled .day-label {
+      color: var(--primary);
+    }
+
+    .day-remove-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(37, 63, 52, 0.08);
+      color: var(--ink-muted);
+      font-size: 0.68rem;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .day-remove-btn:hover {
+      background: var(--primary);
+      color: var(--card);
+    }
+
+    .day-dish-name {
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .day-empty-copy {
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-top: auto;
+    }
+
+    .planner-overflow-note {
+      margin-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* ==================== MOOD CHIPS & COLLAPSIBLE DIETARY PILLS ==================== */
+    .filter-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mood-chips-rail {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 2px 4px;
+      margin: 0 -2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mood-chips-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mood-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(37, 63, 52, 0.04);
+      transition: all 0.2s var(--ease-out);
+    }
+
+    .mood-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .mood-chip[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--card);
+      box-shadow: 0 5px 14px rgba(23, 107, 86, 0.24);
+    }
+
+    .mood-chip-count {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(37, 63, 52, 0.07);
+      color: var(--ink-muted);
+    }
+
+    .mood-chip[aria-pressed="true"] .mood-chip-count {
+      background: rgba(255, 253, 242, 0.2);
+      color: #FFFDF2;
+    }
+
+    /* Native collapsible <details> for Dietary pills */
+    .dietary-disclosure {
+      background: rgba(255, 253, 242, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+    }
+
+    .dietary-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      user-select: none;
+    }
+    .dietary-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .dietary-summary-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dietary-chevron {
+      width: 18px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      transition: transform 0.24s var(--ease-out);
+      color: var(--primary);
+    }
+    .dietary-disclosure[open] .dietary-chevron {
+      transform: rotate(180deg);
+    }
+
+    .dietary-active-badge {
+      display: none;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--primary-deep);
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+    .dietary-active-badge.visible {
+      display: inline-block;
+    }
+
+    .dietary-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 10px;
+      margin-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .diet-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: all 0.18s ease;
+    }
+    .diet-pill:hover {
+      border-color: var(--accent-deep);
+      color: var(--ink);
+    }
+    .diet-pill[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent-deep);
+      color: #1A3126;
+      box-shadow: 0 3px 9px rgba(123, 146, 71, 0.24);
+    }
+
+    /* ==================== STAGGERED EDITORIAL RECIPE TILES ==================== */
+    .menu-header-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 2px 0;
+    }
+
+    .menu-title {
+      font-family: var(--font-display);
+      font-size: 1.22rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .menu-count {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .recipe-stagger-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    .recipe-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-out), border-color 0.22s ease;
+      position: relative;
+      cursor: pointer;
+    }
+
+    /* Calm staggered editorial rhythm on the right column */
+    .recipe-tile:nth-child(even) {
+      margin-top: 16px;
+    }
+
+    .recipe-tile:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lift);
+      border-color: var(--border-gold);
+    }
+
+    .recipe-tile.in-box {
+      border-color: var(--primary);
+      box-shadow: 0 8px 24px rgba(23, 107, 86, 0.13);
+    }
+
+    .recipe-art-wrap {
+      position: relative;
+      aspect-ratio: 240 / 154;
+      background: var(--card-tint);
+      border-bottom: 1px solid rgba(201, 145, 55, 0.18);
+      overflow: hidden;
+    }
+
+    .recipe-art-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tile-time-badge {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 253, 242, 0.92);
+      border: 1px solid rgba(23, 107, 86, 0.16);
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: var(--ink);
+      backdrop-filter: blur(4px);
+    }
+
+    .tile-day-pill {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #FFFDF2;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      box-shadow: 0 3px 8px rgba(23, 107, 86, 0.28);
+    }
+
+    .recipe-tile-body {
+      padding: 12px 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .tile-mood-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+
+    .tile-title {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 600;
+      line-height: 1.22;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .tile-subtitle {
+      font-size: 0.74rem;
+      line-height: 1.38;
+      color: var(--ink-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tile-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tile-nutrient {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 7px;
+      border-radius: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 58%;
+    }
+
+    .tile-add-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--bg);
+      color: var(--primary);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+      transition: all 0.2s var(--ease-spring);
+    }
+    .tile-add-btn:hover {
+      background: var(--primary);
+      color: var(--card);
+      border-color: var(--primary);
+    }
+    .tile-add-btn.added {
+      background: var(--primary);
+      color: var(--card);
+      border-color: var(--primary);
+    }
+
+    .empty-menu-state {
+      grid-column: 1 / -1;
+      background: var(--card);
+      border: 1.5px dashed var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 30px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ==================== TANNEN'S KITCHEN VIEW ==================== */
+    .kitchen-view {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      animation: fadeSlideUp 0.26s var(--ease-out);
+    }
+    .kitchen-view.active {
+      display: flex;
+    }
+    .garden-view.hidden {
+      display: none;
+    }
+
+    .kitchen-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .kitchen-order-card {
+      background: linear-gradient(168deg, #166551 0%, #104E3E 100%);
+      color: var(--card);
+      border-radius: 28px;
+      padding: 20px 18px;
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid rgba(232, 192, 108, 0.45);
+      box-shadow: var(--shadow-lift);
+    }
+
+    .kitchen-order-card::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 22px;
+      border: 1px dashed rgba(232, 192, 108, 0.35);
+      pointer-events: none;
+    }
+
+    .kitchen-order-inner {
+      position: relative;
+      z-index: 2;
+    }
+
+    .order-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 253, 242, 0.14);
+      border: 1px solid rgba(232, 192, 108, 0.45);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #F7DF9F;
+      margin-bottom: 10px;
+    }
+
+    .kitchen-heading {
+      font-family: var(--font-display);
+      font-size: 1.48rem;
+      font-weight: 500;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .lauren-note-box {
+      margin: 12px 0 16px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: rgba(255, 253, 242, 0.12);
+      border: 1px solid rgba(255, 253, 242, 0.22);
+      font-size: 0.84rem;
+      color: #FFFDF2;
+      line-height: 1.45;
+    }
+
+    .lauren-note-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold-light);
+      margin-bottom: 3px;
+    }
+
+    .kitchen-lineup {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .kitchen-meal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 15px;
+      background: rgba(255, 253, 242, 0.95);
+      color: var(--ink);
+      text-align: left;
+      width: 100%;
+      transition: transform 0.2s var(--ease-spring);
+    }
+    .kitchen-meal-row:hover {
+      transform: translateX(3px);
+    }
+
+    .kitchen-meal-day {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 8px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--primary-deep);
+      flex-shrink: 0;
+    }
+
+    .kitchen-meal-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .kitchen-meal-title {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .kitchen-meal-meta {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .kitchen-cook-arrow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Grocery Checklist Card */
+    .grocery-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px 16px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .grocery-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .grocery-progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .grocery-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.32s var(--ease-out);
+    }
+
+    .custom-grocery-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .text-input {
+      flex: 1;
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+
+    .aisle-group {
+      margin-bottom: 16px;
+    }
+    .aisle-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .aisle-heading {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--gold);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grocery-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .grocery-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: var(--card-tint);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+    }
+    .grocery-item:hover {
+      border-color: var(--border);
+    }
+    .grocery-item.checked {
+      background: rgba(245, 240, 220, 0.5);
+      opacity: 0.62;
+    }
+
+    .grocery-check {
+      width: 21px;
+      height: 21px;
+      border-radius: 7px;
+      border: 2px solid var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: var(--card);
+      color: var(--card);
+      font-size: 0.72rem;
+      font-weight: 900;
+      transition: background 0.18s ease;
+    }
+    .grocery-item.checked .grocery-check {
+      background: var(--primary);
+    }
+
+    .grocery-item-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .grocery-item-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: block;
+    }
+    .grocery-item.checked .grocery-item-name {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .grocery-item-sub {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    /* ==================== NATIVE <dialog> SHEETS & DRAWERS ==================== */
+    dialog.sheet-dialog {
+      margin: auto;
+      padding: 0;
+      border: none;
+      background: transparent;
+      max-width: min(560px, 100vw);
+      width: 100%;
+      max-height: 92dvh;
+      overflow: visible;
+    }
+
+    dialog.sheet-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.sheet-dialog::backdrop {
+      background: rgba(16, 44, 35, 0.52);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    @media (max-width: 639px) {
+      dialog.sheet-dialog {
+        margin: auto 0 0 0;
+        max-width: 100vw;
+      }
+    }
+
+    .sheet-surface {
+      background: var(--card);
+      border-radius: 28px 28px 0 0;
+      border: 1.5px solid var(--border-gold);
+      border-bottom: none;
+      box-shadow: 0 -14px 44px rgba(14, 52, 41, 0.24);
+      display: flex;
+      flex-direction: column;
+      max-height: 90dvh;
+      overflow: hidden;
+      animation: sheetUp 0.28s var(--ease-out);
+    }
+
+    @media (min-width: 640px) {
+      .sheet-surface {
+        border-radius: 28px;
+        border-bottom: 1.5px solid var(--border-gold);
+        max-height: 86dvh;
+      }
+    }
+
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(22px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .sheet-handle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      flex-shrink: 0;
+    }
+
+    .sheet-pill-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+
+    .sheet-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: background 0.18s ease;
+    }
+    .sheet-close-btn:hover {
+      background: var(--bg-warm);
+    }
+
+    .sheet-scroll {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px 18px 24px;
+      flex: 1;
+    }
+
+    .sheet-footer {
+      padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+      background: rgba(255, 253, 242, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Recipe Sheet Specifics */
+    .recipe-sheet-art {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      margin-bottom: 14px;
+      background: var(--card-tint);
+    }
+
+    .recipe-sheet-art svg {
+      width: 100%;
+      height: 170px;
+      display: block;
+    }
+
+    .recipe-sheet-title {
+      font-family: var(--font-display);
+      font-size: 1.44rem;
+      font-weight: 600;
+      line-height: 1.16;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .recipe-sheet-sub {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .recipe-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .meta-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-deep);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* Tappable Real Food Book Note */
+    .book-note-details {
+      background: linear-gradient(135deg, #FBF2DC, #F7EBD0);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 16px;
+    }
+
+    .book-note-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: #7D5312;
+    }
+    .book-note-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .book-note-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(201, 145, 55, 0.45);
+      font-size: 0.83rem;
+      line-height: 1.52;
+      color: var(--ink);
+    }
+
+    .book-note-cite {
+      display: inline-block;
+      margin-top: 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #8D6018;
+    }
+
+    .sheet-subhead {
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 16px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ing-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ing-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: var(--card-tint);
+      font-size: 0.83rem;
+    }
+
+    .ing-amount {
+      font-weight: 800;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-card {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--card);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+
+    .step-title-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .step-title {
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+
+    .step-role {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--primary-deep);
+    }
+
+    .step-desc {
+      font-size: 0.81rem;
+      line-height: 1.46;
+      color: var(--ink-muted);
+    }
+
+    .day-picker-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .day-chip-sm {
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .day-chip-sm.selected {
+      background: var(--accent);
+      border-color: var(--accent-deep);
+      color: var(--ink);
+    }
+
+    /* Box Drawer Specifics */
+    .box-dish-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .box-dish-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 15px;
+      background: var(--card-tint);
+      border: 1px solid var(--border);
+    }
+
+    .box-dish-day {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary-deep);
+      flex-shrink: 0;
+    }
+
+    .box-dish-title {
+      flex: 1;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .staples-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .staple-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      text-align: left;
+      width: 100%;
+      transition: all 0.18s ease;
+    }
+
+    .staple-toggle[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-deep);
+    }
+
+    .staple-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .staple-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: block;
+    }
+
+    .staple-sub {
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+    }
+
+    .staple-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: transparent;
+      flex-shrink: 0;
+    }
+    .staple-toggle[aria-pressed="true"] .staple-check {
+      background: var(--primary);
+      color: var(--card);
+    }
+
+    .love-note-textarea {
+      width: 100%;
+      min-height: 68px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 0.84rem;
+      resize: vertical;
+    }
+
+    /* ==================== MOBILE FLOATING TAB BAR ==================== */
+    .mobile-tabbar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(255, 253, 242, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--border-gold);
+      box-shadow: 0 12px 32px rgba(14, 52, 41, 0.18), 0 2px 8px rgba(14, 52, 41, 0.08);
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      transition: all 0.22s var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--card);
+      box-shadow: 0 4px 12px rgba(23, 107, 86, 0.28);
+    }
+
+    .tab-btn.box-cta {
+      background: var(--gold-soft);
+      color: #7D5312;
+      border: 1px solid var(--border-gold);
+    }
+
+    /* ==================== TOAST NOTIFICATION ==================== */
+    .toast-banner {
+      position: fixed;
+      top: calc(70px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 60;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--primary-deep);
+      color: #FFFDF2;
+      border: 1px solid var(--gold-light);
+      box-shadow: 0 10px 26px rgba(14, 52, 41, 0.3);
+      font-size: 0.8rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.28s var(--ease-spring);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==================== RESPONSIVE DESKTOP ENHANCEMENTS ==================== */
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 48px;
+      }
+      .app-shell {
+        padding: 0 28px;
+      }
+      .top-header {
+        margin: 0 -28px 22px;
+        padding: 13px 28px;
+      }
+      .header-box-pill {
+        display: inline-flex;
+      }
+      .mobile-tabbar {
+        display: none;
+      }
+      .kitchen-grid {
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: 24px;
+      }
+      .staples-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 920px) {
+      .dashboard-grid {
+        grid-template-columns: 390px 1fr;
+        gap: 28px;
+      }
+      .left-column {
+        position: sticky;
+        top: 86px;
+      }
+      .garden-arch {
+        min-height: 416px;
+      }
+      .recipe-stagger-grid {
+        gap: 18px;
+      }
+      .tile-title {
+        font-size: 1.04rem;
+      }
+    }
+
+    @media (max-width: 399px) {
+      .planner-strip {
+        gap: 6px;
+      }
+      .day-slot {
+        padding: 8px 6px 7px;
+        min-height: 86px;
+      }
+      .recipe-stagger-grid {
+        gap: 11px;
+      }
+      .garden-arch {
+        padding: 42px 46px 114px;
+        min-height: 376px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="top-header">
+    <div class="top-header-inner">
+      <div class="brand-lockup">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20V10" stroke="#E8C06C" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M12 13C12 8.2 15.6 5.4 19.6 5.4C19.6 9.8 16.8 13.4 12 13Z" fill="#A8BC72"/>
+            <path d="M12 15.5C12 11.4 8.7 8.8 5 8.8C5 12.8 7.6 15.8 12 15.5Z" fill="#FFFDF2" opacity="0.92"/>
+            <circle cx="12" cy="4.2" r="1.4" fill="#E8C06C"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">BumpBox</div>
+          <div class="brand-tagline">Good food, growing together.</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-switch" role="group" aria-label="View mode">
+          <button type="button" class="mode-btn" id="mode-lauren" aria-pressed="true">Lauren</button>
+          <button type="button" class="mode-btn" id="mode-tannen" aria-pressed="false">Tannen</button>
+        </div>
+        <button type="button" class="header-box-pill" id="header-box-btn" aria-label="Open My Box">
+          <span>My Box</span>
+          <span class="box-count-badge" id="header-box-count">2</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ==================== LAUREN'S BOTANICAL GARDEN DASHBOARD ==================== -->
+    <section id="garden-view" class="garden-view" aria-label="Lauren's Botanical Menu">
+      <div class="dashboard-grid">
+        <!-- LEFT ANCHOR COLUMN: ARCHED GARDEN HERO + TEA RITUAL + WEEKLY PLANNER -->
+        <div class="left-column">
+          <div>
+            <div class="garden-hero-frame">
+              <div class="garden-arch" id="garden-arch">
+                <!-- Background Gold Botanical Constellations + Layered Emerald Garden -->
+                <svg class="garden-bg-svg" viewBox="0 0 380 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#F2D28B" stop-opacity="0.72"/>
+                      <stop offset="100%" stop-color="#C99137" stop-opacity="0.22"/>
+                    </linearGradient>
+                    <linearGradient id="leafLight" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#C0D388"/>
+                      <stop offset="100%" stop-color="#8AA558"/>
+                    </linearGradient>
+                    <linearGradient id="leafDeep" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#1E856B"/>
+                      <stop offset="100%" stop-color="#0C4537"/>
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Delicate Boho Arch Gold Constellation Lines -->
+                  <path d="M52 134 Q190 12 328 134" stroke="url(#goldLine)" stroke-width="1" stroke-dasharray="3 5" fill="none"/>
+                  <path d="M88 92 L144 54 L190 36 L236 54 L292 92" stroke="#E8C06C" stroke-width="0.85" stroke-opacity="0.48" fill="none"/>
+                  <path d="M144 54 L168 82 L212 82 L236 54" stroke="#E8C06C" stroke-width="0.7" stroke-opacity="0.35" fill="none"/>
+
+                  <!-- Crescent Moon & Star Sparkles -->
+                  <path d="M190 22 A9 9 0 1 0 198 34 A7 7 0 1 1 190 22 Z" fill="#F2D28B" opacity="0.9"/>
+                  <g class="star-twinkle" transform="translate(144 54)">
+                    <path d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5 Z" fill="#F5D996"/>
+                  </g>
+                  <g class="star-twinkle-delay" transform="translate(236 54)">
+                    <path d="M0 -5.5 L1.3 -1.3 L5.5 0 L1.3 1.3 L0 5.5 L-1.3 1.3 L-5.5 0 L-1.3 -1.3 Z" fill="#F5D996"/>
+                  </g>
+                  <circle cx="88" cy="92" r="2.2" fill="#E8C06C" opacity="0.8"/>
+                  <circle cx="292" cy="92" r="2.2" fill="#E8C06C" opacity="0.8"/>
+                  <circle cx="168" cy="82" r="1.6" fill="#A8BC72" opacity="0.85"/>
+                  <circle cx="212" cy="82" r="1.6" fill="#A8BC72" opacity="0.85"/>
+                  <circle cx="66" cy="184" r="1.8" fill="#F2D28B" opacity="0.55"/>
+                  <circle cx="314" cy="176" r="1.8" fill="#F2D28B" opacity="0.55"/>
+
+                  <!-- Upper Left Hanging Vine (Sloth's Perch!) -->
+                  <g class="leaf-sway-b">
+                    <path d="M-8 122 Q34 114 68 140" stroke="#A8BC72" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M22 119 C14 102 30 92 40 109 C34 116 28 119 22 119 Z" fill="url(#leafLight)" opacity="0.9"/>
+                    <path d="M46 128 C44 110 62 106 67 123 C59 128 52 129 46 128 Z" fill="#238E73"/>
+                    <path d="M12 134 C-4 140 2 158 20 152 C20 144 17 139 12 134 Z" fill="#1F7D65"/>
+                  </g>
+
+                  <!-- Upper Right Olive Branch (Owl's Perch!) -->
+                  <g class="leaf-sway-c">
+                    <path d="M388 112 Q342 110 308 136" stroke="#C99137" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.8"/>
+                    <path d="M352 114 C362 96 346 88 334 104 C340 111 346 114 352 114 Z" fill="url(#leafLight)" opacity="0.92"/>
+                    <path d="M326 125 C328 106 310 102 306 120 C313 125 320 126 326 125 Z" fill="#22866D"/>
+                    <circle cx="338" cy="124" r="3" fill="#E8C06C"/>
+                  </g>
+
+                  <!-- Deep Back Garden Fronds at Base -->
+                  <g class="leaf-sway-a">
+                    <path d="M-12 420 C-8 320 42 268 88 296 C62 332 48 378 36 420 Z" fill="url(#leafDeep)"/>
+                    <path d="M44 420 C56 342 102 304 138 334 C112 362 94 390 88 420 Z" fill="#125846"/>
+                  </g>
+                  <g class="leaf-sway-b">
+                    <path d="M392 420 C388 318 336 266 290 294 C316 330 330 378 342 420 Z" fill="url(#leafDeep)"/>
+                    <path d="M336 420 C324 342 278 304 242 334 C268 362 286 390 292 420 Z" fill="#125846"/>
+                  </g>
+
+                  <!-- 4 Dynamic Sprout Leaves that Bloom Live as Lauren Fills Mon-Thu! -->
+                  <g id="growth-leaf-1" class="growth-leaf">
+                    <path d="M116 350 C102 312 128 292 146 316 C138 334 128 344 116 350 Z" fill="url(#leafLight)"/>
+                    <path d="M118 348 L138 316" stroke="#176B56" stroke-width="1.2" opacity="0.5"/>
+                  </g>
+                  <g id="growth-leaf-2" class="growth-leaf">
+                    <path d="M158 344 C150 302 180 288 190 318 C178 334 168 340 158 344 Z" fill="#E8C06C"/>
+                    <path d="M160 342 L178 310" stroke="#9B6C1D" stroke-width="1.2" opacity="0.45"/>
+                  </g>
+                  <g id="growth-leaf-3" class="growth-leaf">
+                    <path d="M222 344 C230 302 200 288 190 318 C202 334 212 340 222 344 Z" fill="url(#leafLight)"/>
+                    <path d="M220 342 L202 310" stroke="#176B56" stroke-width="1.2" opacity="0.5"/>
+                  </g>
+                  <g id="growth-leaf-4" class="growth-leaf">
+                    <path d="M264 350 C278 312 252 292 234 316 C242 334 252 344 264 350 Z" fill="#E8C06C"/>
+                    <path d="M262 348 L242 316" stroke="#9B6C1D" stroke-width="1.2" opacity="0.45"/>
+                  </g>
+                </svg>
+
+                <!-- Mini Disco Sparkle Overlay (Activated by Lavender Hippo!) -->
+                <svg class="disco-sparkle-layer" viewBox="0 0 380 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <circle cx="90" cy="70" r="4" fill="#FF92B7"/>
+                  <circle cx="290" cy="64" r="4" fill="#7CF7D4"/>
+                  <circle cx="52" cy="210" r="3.5" fill="#FFD12E"/>
+                  <circle cx="332" cy="224" r="3.5" fill="#FF92B7"/>
+                  <circle cx="190" cy="66" r="5" fill="#FFD12E" opacity="0.9"/>
+                  <path d="M190 0 L190 54" stroke="#F2D28B" stroke-width="1.5" stroke-dasharray="3 3"/>
+                  <circle cx="190" cy="66" r="14" stroke="#7CF7D4" stroke-width="1.2" stroke-dasharray="4 4" fill="none"/>
+                </svg>
+
+                <!-- Central Arched Hero Copy -->
+                <div class="hero-copy-zone">
+                  <div class="week-pill">
+                    <span class="week-pill-dot" aria-hidden="true"></span>
+                    <span>Week 16 · Emerald Garden</span>
+                  </div>
+                  <h1 class="hero-title">Little sprout,<br /><em>big taco energy.</em></h1>
+                  <p class="hero-sub">Tap a peeking tea friend for a daily ritual, or pick cozy dishes for Tannen to cook.</p>
+                  <div class="garden-sprout-meter" id="sprout-meter" aria-live="polite">
+                    <span class="sprout-dots" id="sprout-dots">
+                      <span class="sprout-dot"></span>
+                      <span class="sprout-dot"></span>
+                      <span class="sprout-dot"></span>
+                      <span class="sprout-dot"></span>
+                    </span>
+                    <span id="sprout-meter-text">2 of 4 dinners sprouted</span>
+                  </div>
+                </div>
+
+                <!-- 5 ADORABLE SILICONE TEA ANIMALS PEEKING AMONG THE EMERALD LEAVES -->
+                <!-- 1. Gray Sloth — Slow Creamy Comfort -->
+                <button type="button" class="garden-critter critter-sloth" data-animal="sloth" aria-label="Gray Sloth: Slow Creamy Comfort ritual">
+                  <svg viewBox="0 0 64 66" fill="none" aria-hidden="true">
+                    <path d="M12 14 C10 6, 20 5, 22 14 L24 28" stroke="#7E7E7C" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M52 14 C54 6, 44 5, 42 14 L40 28" stroke="#7E7E7C" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M10 15 L14 17 M12 13 L16 15 M15 12 L18 14" stroke="#5A5A58" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M54 15 L50 17 M52 13 L48 15 M49 12 L46 14" stroke="#5A5A58" stroke-width="1.5" stroke-linecap="round"/>
+                    <ellipse cx="32" cy="44" rx="17" ry="18" fill="#8A8986"/>
+                    <path d="M16 36 Q32 39 48 36" stroke="#6E6D6A" stroke-width="1.3" fill="none"/>
+                    <ellipse cx="16" cy="52" rx="7" ry="5" fill="#7D7C79" transform="rotate(-18 16 52)"/>
+                    <ellipse cx="48" cy="52" rx="7" ry="5" fill="#7D7C79" transform="rotate(18 48 52)"/>
+                    <ellipse cx="32" cy="46" rx="11" ry="10" fill="#9E9D9A"/>
+                    <circle cx="32" cy="22" r="13" fill="#92918E"/>
+                    <ellipse cx="32" cy="24" rx="10" ry="7.5" fill="#AEADA9"/>
+                    <circle cx="23.5" cy="25.5" r="2" fill="#E6A5B0" opacity="0.75"/>
+                    <circle cx="40.5" cy="25.5" r="2" fill="#E6A5B0" opacity="0.75"/>
+                    <path d="M24 22 Q26.5 20 29 22" stroke="#4F4E4C" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                    <path d="M35 22 Q37.5 20 40 22" stroke="#4F4E4C" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                    <ellipse cx="32" cy="24.5" rx="2.2" ry="1.5" fill="#5A5957"/>
+                    <path d="M29 27.5 Q32 30 35 27.5" stroke="#4F4E4C" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                    <g class="rave-shades">
+                      <rect x="20" y="18" width="11" height="7" rx="2.2" fill="#140A20" stroke="#7CF7D4" stroke-width="1.5"/>
+                      <rect x="33" y="18" width="11" height="7" rx="2.2" fill="#140A20" stroke="#7CF7D4" stroke-width="1.5"/>
+                      <line x1="31" y1="21" x2="33" y2="21" stroke="#7CF7D4" stroke-width="1.5"/>
+                    </g>
+                  </svg>
+                  <span class="critter-tag">Creamy</span>
+                </button>
+
+                <!-- 2. Mint Owl — Book Note Wisdom -->
+                <button type="button" class="garden-critter critter-owl" data-animal="owl" aria-label="Mint Owl: Real Food Book Note Wisdom">
+                  <svg viewBox="0 0 56 60" fill="none" aria-hidden="true">
+                    <path d="M12 14 L10 3 L21 10 Z" fill="#6DD6A8"/>
+                    <path d="M44 14 L46 3 L35 10 Z" fill="#6DD6A8"/>
+                    <ellipse cx="28" cy="32" rx="20" ry="23" fill="#79DFB3"/>
+                    <path d="M9 32 Q28 35 47 32" stroke="#53B88C" stroke-width="1.5" fill="none"/>
+                    <circle cx="20" cy="21" r="7" fill="#5BC396"/>
+                    <circle cx="20" cy="21" r="4" fill="#A0F0CC"/>
+                    <circle cx="20" cy="21" r="1.9" fill="#2E6B51"/>
+                    <circle cx="36" cy="21" r="7" fill="#5BC396"/>
+                    <circle cx="36" cy="21" r="4" fill="#A0F0CC"/>
+                    <circle cx="36" cy="21" r="1.9" fill="#2E6B51"/>
+                    <ellipse cx="28" cy="26" rx="2.4" ry="3.2" fill="#4BA880"/>
+                    <ellipse cx="28" cy="41" rx="13" ry="10" fill="#9AECC7"/>
+                    <path d="M20 39 Q22.5 42 25 39 M25.5 39 Q28 42 30.5 39 M31 39 Q33.5 42 36 39" stroke="#53B88C" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                    <path d="M22.5 44 Q25 47 27.5 44 M28.5 44 Q31 47 33.5 44" stroke="#53B88C" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                    <rect x="17" y="52" width="8" height="4.5" rx="2.2" fill="#5BC396"/>
+                    <rect x="31" y="52" width="8" height="4.5" rx="2.2" fill="#5BC396"/>
+                    <g class="rave-shades">
+                      <rect x="13" y="17" width="13" height="8" rx="2.5" fill="#140A20" stroke="#7CF7D4" stroke-width="1.5"/>
+                      <rect x="30" y="17" width="13" height="8" rx="2.5" fill="#140A20" stroke="#7CF7D4" stroke-width="1.5"/>
+                      <line x1="26" y1="21" x2="30" y2="21" stroke="#7CF7D4" stroke-width="1.5"/>
+                    </g>
+                  </svg>
+                  <span class="critter-tag">Wisdom</span>
+                </button>
+
+                <!-- 3. Pink Kitty — Mac & Cheese Pick -->
+                <button type="button" class="garden-critter critter-kitty" data-animal="kitty" aria-label="Pink Kitty: Mac and Cheese Pick">
+                  <svg viewBox="0 0 66 60" fill="none" aria-hidden="true">
+                    <path d="M48 44 C59 42, 60 28, 52 26" stroke="#F0C7CF" stroke-width="6" stroke-linecap="round" fill="none"/>
+                    <ellipse cx="33" cy="41" rx="16" ry="14" fill="#F4D3DA"/>
+                    <ellipse cx="33" cy="44" rx="10" ry="8" fill="#FBE8EC"/>
+                    <path d="M18 22 L15 7 L28 15 Z" fill="#F4D3DA" stroke="#E4BCC5" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path d="M48 22 L51 7 L38 15 Z" fill="#F4D3DA" stroke="#E4BCC5" stroke-width="1.4" stroke-linejoin="round"/>
+                    <ellipse cx="33" cy="23" rx="15" ry="12.5" fill="#F7DCE2"/>
+                    <ellipse cx="33" cy="27" rx="8" ry="5.5" fill="#FBE8EC"/>
+                    <circle cx="23" cy="25" r="2.2" fill="#EC9EB0" opacity="0.65"/>
+                    <circle cx="43" cy="25" r="2.2" fill="#EC9EB0" opacity="0.65"/>
+                    <circle cx="26" cy="21" r="2.3" fill="#7D5A64"/>
+                    <circle cx="40" cy="21" r="2.3" fill="#7D5A64"/>
+                    <path d="M30 26.5 Q33 29 36 26.5" stroke="#B68A94" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                    <circle cx="33" cy="25" r="1.4" fill="#C996A2"/>
+                    <ellipse cx="18" cy="36" rx="5.5" ry="4.2" fill="#F7DCE2" stroke="#E2B9C2" stroke-width="1.4"/>
+                    <ellipse cx="48" cy="36" rx="5.5" ry="4.2" fill="#F7DCE2" stroke="#E2B9C2" stroke-width="1.4"/>
+                    <g class="rave-shades">
+                      <rect x="20" y="17" width="11" height="7" rx="2.2" fill="#140A20" stroke="#FF92B7" stroke-width="1.5"/>
+                      <rect x="35" y="17" width="11" height="7" rx="2.2" fill="#140A20" stroke="#FF92B7" stroke-width="1.5"/>
+                      <line x1="31" y1="20.5" x2="35" y2="20.5" stroke="#FF92B7" stroke-width="1.5"/>
+                    </g>
+                  </svg>
+                  <span class="critter-tag">Mac Pick</span>
+                </button>
+
+                <!-- 4. Pink & Yellow Platypus — Hydration / Broth Check -->
+                <button type="button" class="garden-critter critter-platypus" data-animal="platypus" aria-label="Pink and Yellow Platypus: Hydration and Broth Check">
+                  <svg viewBox="0 0 68 58" fill="none" aria-hidden="true">
+                    <ellipse cx="11" cy="34" rx="9" ry="5.5" fill="#E84B84" transform="rotate(-14 11 34)"/>
+                    <ellipse cx="34" cy="33" rx="20" ry="14" fill="#F0568F"/>
+                    <path d="M20 43 L16 50 M46 43 L50 50" stroke="#E0437C" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M44 21 L50 15" stroke="#E0437C" stroke-width="5" stroke-linecap="round"/>
+                    <ellipse cx="33" cy="34" rx="12.5" ry="8.5" fill="#F4EEE3"/>
+                    <circle cx="47.5" cy="27" r="2.2" fill="#5A1632"/>
+                    <circle cx="45" cy="31" r="2.1" fill="#FF92B7" opacity="0.7"/>
+                    <ellipse cx="58" cy="32" rx="9" ry="6.5" fill="#FFD12E" stroke="#EAB814" stroke-width="1.5"/>
+                    <circle cx="56" cy="30.5" r="1" fill="#C49308"/>
+                    <circle cx="59.5" cy="30.5" r="1" fill="#C49308"/>
+                    <g class="rave-shades">
+                      <rect x="41" y="23" width="12" height="7" rx="2.2" fill="#140A20" stroke="#FFD12E" stroke-width="1.5"/>
+                    </g>
+                  </svg>
+                  <span class="critter-tag">Broth</span>
+                </button>
+
+                <!-- 5. Lavender Hippo — Surprise Box / Mini Disco -->
+                <button type="button" class="garden-critter critter-hippo" data-animal="hippo" aria-label="Lavender Hippo: Surprise Box and Mini Disco">
+                  <svg viewBox="0 0 72 68" fill="none" aria-hidden="true">
+                    <path d="M18 16 Q15 10 19 5" stroke="#F2D28B" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+                    <path d="M54 15 Q51 9 55 4" stroke="#F2D28B" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+                    <path d="M11 40 C11 63, 61 63, 61 40 Z" fill="#FFFDF9" stroke="#E5D2C3" stroke-width="2.5"/>
+                    <path d="M59 44 C68 44, 68 56, 58 56" stroke="#E5D2C3" stroke-width="4" stroke-linecap="round" fill="none"/>
+                    <ellipse cx="36" cy="40" rx="24" ry="6" fill="#E9B872"/>
+                    <ellipse cx="36" cy="30" rx="16" ry="13" fill="#C4B6C2"/>
+                    <ellipse cx="26" cy="18" rx="3" ry="4" fill="#B6A6B4"/>
+                    <ellipse cx="46" cy="18" rx="3" ry="4" fill="#B6A6B4"/>
+                    <ellipse cx="36" cy="32" rx="12" ry="8.5" fill="#D2C5D0"/>
+                    <path d="M27 23 Q29 21 31 23" stroke="#6E606C" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+                    <path d="M41 23 Q43 21 45 23" stroke="#6E606C" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+                    <circle cx="31.5" cy="31" r="1.5" fill="#7D6F7B"/>
+                    <circle cx="40.5" cy="31" r="1.5" fill="#7D6F7B"/>
+                    <ellipse cx="20" cy="40" rx="5.5" ry="4" fill="#C4B6C2" stroke="#AE9FAC" stroke-width="1.3"/>
+                    <ellipse cx="52" cy="40" rx="5.5" ry="4" fill="#C4B6C2" stroke="#AE9FAC" stroke-width="1.3"/>
+                    <g class="rave-shades">
+                      <rect x="22" y="19" width="12" height="7" rx="2.2" fill="#140A20" stroke="#7CF7D4" stroke-width="1.5"/>
+                      <rect x="38" y="19" width="12" height="7" rx="2.2" fill="#140A20" stroke="#7CF7D4" stroke-width="1.5"/>
+                      <line x1="34" y1="22.5" x2="38" y2="22.5" stroke="#7CF7D4" stroke-width="1.5"/>
+                    </g>
+                  </svg>
+                  <span class="critter-tag">Surprise</span>
+                </button>
+
+                <!-- Foreground Framing Leaves so Animals Genuinely Peek Out! -->
+                <svg class="garden-fg-leaves" viewBox="0 0 380 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <path d="M-8 424 C22 394 56 392 94 424 Z" fill="#0B3E31"/>
+                  <path d="M116 424 C146 402 186 400 220 424 Z" fill="#125846" opacity="0.92"/>
+                  <path d="M266 424 C306 392 350 394 388 424 Z" fill="#0B3E31"/>
+                  <path d="M-6 418 C10 382 32 374 44 402 C30 412 12 418 -6 418 Z" fill="#A8BC72" opacity="0.88"/>
+                  <path d="M386 418 C370 382 348 374 336 402 C350 412 368 418 386 418 Z" fill="#A8BC72" opacity="0.88"/>
+                  <path d="M108 422 C116 396 132 392 140 414 Z" fill="#C99137" opacity="0.72"/>
+                  <path d="M272 422 C264 396 248 392 240 414 Z" fill="#C99137" opacity="0.72"/>
+                </svg>
+              </div>
+
+              <div class="garden-hint-strip">
+                <span class="garden-hint-left">
+                  <span aria-hidden="true">🌿</span>
+                  <span>Tap Sloth, Owl, Kitty, Platypus, or Hippo</span>
+                </span>
+                <button type="button" class="garden-disco-pill" id="disco-stop-pill">✨ Disco On · Stop</button>
+              </div>
+            </div>
+
+            <!-- Inline Interactive Tea Crew Daily Ritual Card -->
+            <div class="ritual-card" id="ritual-card" role="region" aria-live="polite" aria-label="Tea Friend Daily Ritual"></div>
+          </div>
+
+          <!-- HORIZONTAL WEEKLY MEAL PLANNER STRIP (MON-THU) -->
+          <section class="planner-section" aria-label="Weekly meal planner">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">This Week's Caravan</h2>
+              </div>
+              <button type="button" class="section-link" id="open-box-from-planner">
+                <span>My Box</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <div class="planner-strip" id="planner-strip"></div>
+            <div class="planner-overflow-note" id="planner-footer-note">
+              <span id="planner-status-copy">Tap any slot to view recipe, or pick below</span>
+              <span class="section-meta" id="planner-count-label">2 / 4 filled</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: MOOD CHIPS + COLLAPSIBLE DIETARY PILLS + STAGGERED RECIPE TILES -->
+        <div class="right-column">
+          <div class="filter-zone" aria-label="Filter recipes">
+            <div class="mood-chips-rail" id="mood-chips-rail" role="group" aria-label="Mood filters"></div>
+
+            <details class="dietary-disclosure" id="dietary-disclosure">
+              <summary class="dietary-summary">
+                <span class="dietary-summary-left">
+                  <span>Dietary &amp; comfort pills</span>
+                  <span class="dietary-active-badge" id="dietary-active-badge">0 active</span>
+                </span>
+                <span class="dietary-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="dietary-pills-wrap" id="dietary-pills-wrap" role="group" aria-label="Dietary filters"></div>
+            </details>
+          </div>
+
+          <div class="menu-header-bar">
+            <h2 class="menu-title" id="menu-heading">Lauren's Menu</h2>
+            <span class="menu-count" id="menu-count">8 dishes</span>
+          </div>
+
+          <div class="recipe-stagger-grid" id="recipe-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TANNEN'S KITCHEN VIEW ==================== -->
+    <section id="kitchen-view" class="kitchen-view" aria-label="Tannen's Kitchen">
+      <div class="kitchen-grid">
+        <!-- Order Summary Card -->
+        <div class="kitchen-order-card">
+          <div class="kitchen-order-inner">
+            <div class="order-status-pill" id="kitchen-status-pill">
+              <span aria-hidden="true">✨</span>
+              <span id="kitchen-status-text">Live from Lauren's Caravan</span>
+            </div>
+            <h1 class="kitchen-heading">Tannen's Kitchen</h1>
+            <p style="font-size: 0.84rem; color: rgba(255,253,242,0.84);">
+              Tap any planned dish for full ingredients, steps, and Real Food notes.
+            </p>
+
+            <div class="lauren-note-box">
+              <span class="lauren-note-label">Note from Lauren</span>
+              <span id="kitchen-love-note">"Craving extra melted cheddar &amp; warm broth this week! 💛"</span>
+            </div>
+
+            <div class="kitchen-lineup" id="kitchen-lineup"></div>
+
+            <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px;">
+              <button type="button" class="btn-gold" id="kitchen-open-box-btn">Edit Box &amp; Staples</button>
+              <button type="button" class="btn-secondary" id="kitchen-back-btn" style="background: rgba(255,253,242,0.14); color: #FFFDF2; border-color: rgba(255,253,242,0.3);">← Back to Garden</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Grocery Checklist -->
+        <div class="grocery-card">
+          <div class="grocery-top-row">
+            <div>
+              <h2 class="section-title" style="font-size: 1.2rem;">Grocery Checklist</h2>
+              <p class="section-meta" id="grocery-progress-text" style="color: var(--ink-muted); font-weight: 600;">0 of 0 items checked</p>
+            </div>
+            <button type="button" class="btn-secondary" id="copy-grocery-btn">Copy List</button>
+          </div>
+
+          <div class="grocery-progress-track" aria-hidden="true">
+            <div class="grocery-progress-fill" id="grocery-progress-fill"></div>
+          </div>
+
+          <form class="custom-grocery-form" id="custom-grocery-form">
+            <input
+              type="text"
+              class="text-input"
+              id="custom-grocery-input"
+              placeholder="Add an extra grocery item (e.g., honeycrisp apples)..."
+              aria-label="Add custom grocery item"
+            />
+            <button type="submit" class="btn-primary">+ Add</button>
+          </form>
+
+          <div id="grocery-groups"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MOBILE FLOATING TAB BAR ==================== -->
+  <nav class="mobile-tabbar" aria-label="Primary navigation">
+    <button type="button" class="tab-btn active" id="tab-garden">🌿 Garden</button>
+    <button type="button" class="tab-btn box-cta" id="tab-box">
+      <span>🧺 Box</span>
+      <span class="box-count-badge" id="tab-box-count">2</span>
+    </button>
+    <button type="button" class="tab-btn" id="tab-tannen">🍳 Tannen</button>
+  </nav>
+
+  <!-- ==================== RECIPE DETAIL SHEET (<dialog>) ==================== -->
+  <dialog class="sheet-dialog" id="recipe-dialog" aria-labelledby="recipe-dialog-title">
+    <div class="sheet-surface">
+      <div class="sheet-handle-bar">
+        <span class="sheet-pill-label" id="recipe-dialog-eyebrow">Recipe Sheet</span>
+        <button type="button" class="sheet-close-btn" id="recipe-dialog-close" aria-label="Close recipe sheet" autofocus>✕</button>
+      </div>
+      <div class="sheet-scroll" id="recipe-dialog-body"></div>
+      <div class="sheet-footer" id="recipe-dialog-footer"></div>
+    </div>
+  </dialog>
+
+  <!-- ==================== MY BOX DRAWER (<dialog>) ==================== -->
+  <dialog class="sheet-dialog" id="box-dialog" aria-labelledby="box-dialog-title">
+    <div class="sheet-surface">
+      <div class="sheet-handle-bar">
+        <span class="sheet-pill-label" id="box-dialog-title">Lauren's BumpBox</span>
+        <button type="button" class="sheet-close-btn" id="box-dialog-close" aria-label="Close My Box" autofocus>✕</button>
+      </div>
+      <div class="sheet-scroll" id="box-dialog-body"></div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-secondary" id="box-clear-btn">Clear Meals</button>
+        <button type="button" class="btn-gold" id="send-to-tannen-btn">✨ Send to Tannen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+         1. DATA: LAUREN'S REAL 8-DISH MENU
+      ========================================================================= */
+      const DAYS = ['Mon', 'Tue', 'Wed', 'Thu'];
+
+      const MOODS = [
+        { id: 'All', label: 'All' },
+        { id: 'ButcherBox', label: 'ButcherBox' },
+        { id: 'Tacos & Beef', label: 'Tacos & Beef' },
+        { id: 'Brothy', label: 'Brothy' },
+        { id: 'Creamy', label: 'Creamy' },
+        { id: 'Morning', label: 'Morning' }
+      ];
+
+      const DIETARY_PILLS = [
+        { id: 'a2Gentle', label: 'A2 & Gentle Dairy' },
+        { id: 'glutenFree', label: 'Gluten-Free' },
+        { id: 'quick15', label: '15 Min or Less' },
+        { id: 'nauseaFriendly', label: 'Nausea-Friendly' },
+        { id: 'highCholine', label: 'High Choline' },
+        { id: 'butcherBox', label: 'ButcherBox Cut' }
+      ];
+
+      const RECIPES = [
+        {
+          id: 'butcherbox-ribeye',
+          title: 'ButcherBox Garlic-Butter Ribeye & Whipped Potatoes',
+          shortTitle: 'Garlic-Butter Ribeye',
+          subtitle: 'Cast-iron seared grass-fed ribeye basted in rosemary butter over cloud-soft Yukon potatoes.',
+          timeMin: 20,
+          mood: 'ButcherBox',
+          servings: 2,
+          nutrientTag: 'Heme Iron + Zinc',
+          artType: 'ribeye',
+          dietary: ['a2Gentle', 'glutenFree', 'butcherBox'],
+          bookNote: {
+            chapter: 'Real Food for Pregnancy · Ch. 3 (Meat & Bioavailable Iron, pp. 72–76)',
+            text: 'Grass-fed beef delivers the most easily absorbed heme iron, vitamin B12, zinc, and creatine for rapid blood-volume expansion — without needing giant servings. Pairing steak with real grass-fed butter helps your body absorb fat-soluble vitamins A, D, E, and K2.'
+          },
+          laurenTip: 'Tannen cooks ribeye to a tender medium with extra garlic-herb butter spooned directly over the whipped potatoes!',
+          ingredients: [
+            { item: 'ButcherBox grass-fed ribeye steak (thawed)', amount: '16 oz (1-2 steaks)', aisle: 'ButcherBox & Meat' },
+            { item: 'Yukon gold potatoes (peeled & cubed)', amount: '1.5 lb', aisle: 'Produce' },
+            { item: 'Grass-fed butter (divided)', amount: '4 Tbsp', aisle: 'Dairy & Eggs' },
+            { item: 'Clover organic pasture-raised A2 milk', amount: '1/3 cup', aisle: 'Dairy & Eggs' },
+            { item: 'Fresh garlic cloves (smashed) & rosemary sprig', amount: '3 cloves + 1 sprig', aisle: 'Produce' },
+            { item: 'Unrefined flaky sea salt & cracked pepper', amount: 'To taste', aisle: 'Pantry & Broth' }
+          ],
+          steps: [
+            { title: 'Simmer the Yukon potatoes', role: 'Tannen', text: 'Boil peeled Yukon gold cubes in generously salted water for 12 minutes until fork-tender, then drain well.' },
+            { title: 'Sear the ButcherBox ribeye', role: 'Tannen', text: 'Pat steak completely dry, season with sea salt, and sear in a hot cast-iron skillet 3–4 minutes per side until deeply caramelized.' },
+            { title: 'Garlic-butter baste', role: 'Tannen', text: 'Drop heat to low, add 2 Tbsp butter, smashed garlic, and rosemary, and spoon bubbling golden butter over the steak for 1 minute. Rest 5 minutes.' },
+            { title: 'Whip cloud-soft potatoes', role: 'Together', text: 'Mash hot potatoes with remaining 2 Tbsp butter, warm Clover A2 milk, and sea salt until velvety. Slice ribeye thin and drizzle pan butter over top.' }
+          ]
+        },
+        {
+          id: 'ground-beef-tacos',
+          title: 'Cozy Ground Beef Soft Tacos with Melted Cheddar & Crema',
+          shortTitle: 'Beef Soft Tacos',
+          subtitle: 'Warm grass-fed taco beef tucked into pillowy tortillas with sharp cheddar and cool crema.',
+          timeMin: 15,
+          mood: 'Tacos & Beef',
+          servings: 2,
+          nutrientTag: 'Iron + B12 + K2',
+          artType: 'tacos',
+          dietary: ['a2Gentle', 'quick15', 'butcherBox'],
+          bookNote: {
+            chapter: 'Real Food for Pregnancy · Ch. 2 & 3 (Balanced Plate & Grass-Fed Beef, pp. 60, 74)',
+            text: 'Slowly seasoned ground beef is gentle on digestion while supplying rich iron, B6, and protein. Melting aged sharp cheddar adds vitamin K2 for baby’s developing bones and teeth, and keeps carbs balanced so energy stays steady.'
+          },
+          laurenTip: 'Warm the tortillas right over the burner for 15 seconds and melt the cheddar directly onto the beef so every bite is soft and cozy.',
+          ingredients: [
+            { item: 'ButcherBox grass-fed ground beef', amount: '1 lb', aisle: 'ButcherBox & Meat' },
+            { item: 'Soft flour or cassava tortillas', amount: '6 tortillas', aisle: 'Pantry & Broth' },
+            { item: 'Sharp aged cheddar cheese (shredded)', amount: '1 cup', aisle: 'Dairy & Eggs' },
+            { item: 'Organic crema or full-fat sour cream', amount: '1/3 cup', aisle: 'Dairy & Eggs' },
+            { item: 'Beef bone broth (splash for juicy beef)', amount: '1/4 cup', aisle: 'Pantry & Broth' },
+            { item: 'Mild taco seasoning (cumin, paprika, garlic, sea salt)', amount: '1 Tbsp', aisle: 'Pantry & Broth' },
+            { item: 'Fresh lime & cilantro (optional)', amount: '1 lime', aisle: 'Produce' }
+          ],
+          steps: [
+            { title: 'Brown the grass-fed beef', role: 'Tannen', text: 'Cook ButcherBox ground beef in a skillet over medium heat until browned, breaking it into soft, fine crumbles.' },
+            { title: 'Simmer with broth & spices', role: 'Tannen', text: 'Stir in mild cumin, paprika, garlic powder, sea salt, and a splash of beef bone broth; simmer 3 minutes until glossy and tender.' },
+            { title: 'Melt the cheddar', role: 'Together', text: 'Warm tortillas in a dry pan, spoon in savory beef, and scatter sharp cheddar right on top so it melts instantly.' },
+            { title: 'Drizzle crema & squeeze lime', role: 'Easy Assist', text: 'Finish with a generous swirl of cool crema and a tiny squeeze of bright lime.' }
+          ]
+        },
+        {
+          id: 'egg-drop-ramen',
+          title: "Lauren's Egg-Drop Beef Bone Broth Ramen",
+          shortTitle: 'Egg-Drop Ramen',
+          subtitle: 'Silky swirled pasture-raised egg ribbons floating in rich, glycine-packed beef bone broth.',
+          timeMin: 12,
+          mood: 'Brothy',
+          servings: 2,
+          nutrientTag: 'Choline + Glycine',
+          artType: 'ramen',
+          dietary: ['a2Gentle', 'glutenFree', 'quick15', 'nauseaFriendly', 'highCholine'],
+          bookNote: {
+            chapter: 'Real Food for Pregnancy · Ch. 3 (Eggs & Bone Broth, pp. 69, 78)',
+            text: 'Two pasture-raised eggs deliver nearly half your daily choline target for baby’s brain and memory development, while beef bone broth supplies glycine and electrolytes — Lily Nichols calls warm salted bone broth “savory Gatorade.”'
+          },
+          laurenTip: 'Simmer the ramen noodles 2 minutes longer for Lauren’s favorite extra-soft, cozy noodle texture!',
+          ingredients: [
+            { item: 'Organic grass-fed beef bone broth', amount: '4 cups', aisle: 'Pantry & Broth' },
+            { item: 'Pasture-raised eggs (beaten smooth)', amount: '4 large', aisle: 'Dairy & Eggs' },
+            { item: 'Brown rice or millet ramen noodles', amount: '2 nests', aisle: 'Pantry & Broth' },
+            { item: 'Baby spinach (finely chopped)', amount: '1 cup', aisle: 'Produce' },
+            { item: 'Grass-fed butter or toasted sesame oil', amount: '1 Tbsp', aisle: 'Dairy & Eggs' },
+            { item: 'Organic tamari or coconut aminos', amount: '1 Tbsp', aisle: 'Pantry & Broth' },
+            { item: 'Fresh grated ginger & green onions', amount: '1 tsp + 2 stalks', aisle: 'Produce' }
+          ],
+          steps: [
+            { title: 'Simmer golden broth', role: 'Tannen', text: 'Bring beef bone broth, tamari, butter/sesame oil, and a hint of fresh grated ginger to a gentle simmer.' },
+            { title: 'Soften the noodles', role: 'Together', text: 'Drop in ramen noodle nests and simmer 5–6 minutes until pillowy-soft.' },
+            { title: 'Whisk the eggs', role: 'Easy Assist', text: 'Beat pasture-raised eggs in a mug with a pinch of sea salt until completely silky.' },
+            { title: 'Swirl feathery ribbons', role: 'Together', text: 'Lower heat, stir broth in a slow whirlpool, and drizzle eggs in a thin stream. Wait 20 seconds, fold in spinach, and serve steaming.' }
+          ]
+        },
+        {
+          id: 'velvety-mac-cheese',
+          title: 'Velvety Real-Food Mac & Cheese with Hidden Squash',
+          shortTitle: 'Real-Food Mac',
+          subtitle: 'Blender-silky sharp cheddar and sweet butternut squash sauce with high-protein cottage cheese.',
+          timeMin: 18,
+          mood: 'Creamy',
+          servings: 4,
+          nutrientTag: 'Protein + Vit K2',
+          artType: 'mac',
+          dietary: ['a2Gentle', 'glutenFree', 'nauseaFriendly'],
+          bookNote: {
+            chapter: 'Real Food for Pregnancy · Ch. 2 & 3 (Full-Fat Aged Cheese & Blood Sugar, pp. 61, 86)',
+            text: 'Blending cottage cheese, Clover A2 milk, and bone broth right into aged cheddar transforms comfort mac & cheese into a protein-rich, blood-sugar-friendly dinner — while hidden squash sneaks in vitamin B6 and magnesium.'
+          },
+          laurenTip: 'Blending the hot squash and cottage cheese for 45 full seconds makes the sauce 100% smooth liquid gold with zero texture.',
+          ingredients: [
+            { item: 'Organic elbow pasta or chickpea pasta', amount: '8 oz', aisle: 'Pantry & Broth' },
+            { item: 'Frozen cubed butternut squash', amount: '1.5 cups', aisle: 'Produce' },
+            { item: 'Sharp aged cheddar cheese (shredded)', amount: '2 cups', aisle: 'Dairy & Eggs' },
+            { item: 'Full-fat cottage cheese', amount: '3/4 cup', aisle: 'Dairy & Eggs' },
+            { item: 'Clover organic pasture-raised A2 milk', amount: '1/2 cup', aisle: 'Dairy & Eggs' },
+            { item: 'Grass-fed beef bone broth', amount: '1/2 cup', aisle: 'Pantry & Broth' },
+            { item: 'Grass-fed butter & garlic powder', amount: '2 Tbsp + 1/2 tsp', aisle: 'Dairy & Eggs' }
+          ],
+          steps: [
+            { title: 'Boil pasta & squash together', role: 'Tannen', text: 'Cook pasta in salted water, dropping frozen butternut squash cubes into the same pot for the final 6 minutes.' },
+            { title: 'Blend liquid-gold sauce', role: 'Easy Assist', text: 'Scoop soft squash into a blender with cottage cheese, warm bone broth, Clover A2 milk, butter, garlic powder, and sea salt. Blend 45 seconds until ultra-silky.' },
+            { title: 'Melt in sharp cheddar', role: 'Together', text: 'Return drained pasta to the warm pot on lowest heat. Pour in blended sauce and stir in sharp cheddar until glossy and stretchy.' }
+          ]
+        },
+        {
+          id: 'beef-enchilada-bake',
+          title: 'Soft Grass-Fed Beef & Cheddar Enchilada Bake',
+          shortTitle: 'Beef Enchilada Bake',
+          subtitle: 'Layered skillet-to-oven comfort bake with tender tortillas, mild red sauce, and bubbling cheddar.',
+          timeMin: 25,
+          mood: 'Tacos & Beef',
+          servings: 4,
+          nutrientTag: 'Iron + Folate',
+          artType: 'enchilada',
+          dietary: ['a2Gentle', 'glutenFree', 'butcherBox'],
+          bookNote: {
+            chapter: 'Real Food for Pregnancy · Ch. 3 & 4 (Batch-Cooked Iron & Protein, pp. 75, 112)',
+            text: 'Layering enchiladas casserole-style saves rolling time and delivers deeply nourishing grass-fed beef iron plus leftover lunches for tomorrow — reducing decision fatigue on tired afternoons.'
+          },
+          laurenTip: 'Zero fussy rolling! Layer soft corn tortillas like lasagna so every forkful is melt-in-your-mouth tender.',
+          ingredients: [
+            { item: 'ButcherBox grass-fed ground beef', amount: '1 lb', aisle: 'ButcherBox & Meat' },
+            { item: 'Organic mild red enchilada sauce', amount: '15 oz jar', aisle: 'Pantry & Broth' },
+            { item: 'Soft organic corn tortillas', amount: '8 tortillas', aisle: 'Pantry & Broth' },
+            { item: 'Sharp aged cheddar cheese (shredded)', amount: '1.5 cups', aisle: 'Dairy & Eggs' },
+            { item: 'Organic crema or cream cheese dollops', amount: '1/3 cup', aisle: 'Dairy & Eggs' },
+            { item: 'Baby spinach (finely chopped, melts right in)', amount: '1 cup', aisle: 'Produce' }
+          ],
+          steps: [
+            { title: 'Preheat & brown beef', role: 'Tannen', text: 'Heat oven to 375°F. Brown ButcherBox ground beef with a pinch of sea salt, then stir in chopped spinach and half the mild enchilada sauce.' },
+            { title: 'Layer cozy casserole', role: 'Together', text: 'In a baking dish, layer sauce, soft corn tortillas, savory beef, dollops of crema, and shredded cheddar; repeat once more.' },
+            { title: 'Bake until bubbling gold', role: 'Tannen', text: 'Bake 15 minutes until edges bubble and cheese is melted and golden. Rest 5 minutes before scooping.' }
+          ]
+        },
+        {
+          id: 'sausage-morning-skillet',
+          title: 'Chicken Sausage & Golden-Yolk Morning Skillet',
+          shortTitle: 'Morning Skillet',
+          subtitle: 'Crisp-edged clean chicken sausage coins nestled with butter-basted pasture eggs and tender greens.',
+          timeMin: 10,
+          mood: 'Morning',
+          servings: 2,
+          nutrientTag: '300mg+ Choline',
+          artType: 'skillet',
+          dietary: ['a2Gentle', 'glutenFree', 'quick15', 'highCholine'],
+          bookNote: {
+            chapter: 'Real Food for Pregnancy · Ch. 3 & 6 (Protein-First Mornings & Egg Yolks, pp. 69, 173)',
+            text: 'Starting the morning with 25–30g of savory protein and rich pasture-raised yolks steadies blood sugar for the entire day — Lily’s #1 tool for calming afternoon cravings and steady energy.'
+          },
+          laurenTip: 'Cover the skillet with a lid for 90 seconds with 1 Tbsp water so the whites set softly while the yolks stay jammy and golden.',
+          ingredients: [
+            { item: 'Clean-ingredient chicken sausage links (sliced)', amount: '3 links', aisle: 'ButcherBox & Meat' },
+            { item: 'Pasture-raised eggs (deep orange yolks)', amount: '4 large', aisle: 'Dairy & Eggs' },
+            { item: 'Grass-fed butter', amount: '1 Tbsp', aisle: 'Dairy & Eggs' },
+            { item: 'Baby spinach & diced avocado', amount: '1 cup + 1/2 avocado', aisle: 'Produce' },
+            { item: 'Sharp aged cheddar (optional sprinkle)', amount: '1/4 cup', aisle: 'Dairy & Eggs' }
+          ],
+          steps: [
+            { title: 'Brown the chicken sausage', role: 'Tannen', text: 'Sauté sliced chicken sausage in grass-fed butter over medium heat for 3–4 minutes until lightly golden.' },
+            { title: 'Wilt tender greens', role: 'Tannen', text: 'Toss in baby spinach for 30 seconds until soft, then make 4 cozy nests in the pan.' },
+            { title: 'Steam-set the golden yolks', role: 'Together', text: 'Crack pasture-raised eggs into the nests, add a splash of water, cover 2 minutes until whites are set, and top with cheddar and creamy avocado.' }
+          ]
+        },
+        {
+          id: 'cocojune-protein-parfait',
+          title: 'Cocojune, Blueberry & Clover A2 Protein Parfait',
+          shortTitle: 'Cocojune Parfait',
+          subtitle: 'Whipped vanilla coconut yogurt swirled with clean protein, Clover A2 milk, and plump blueberries.',
+          timeMin: 3,
+          mood: 'Morning',
+          servings: 1,
+          nutrientTag: 'Probiotics + Protein',
+          artType: 'parfait',
+          dietary: ['a2Gentle', 'glutenFree', 'quick15', 'nauseaFriendly'],
+          bookNote: {
+            chapter: 'Real Food for Pregnancy · Ch. 5 & 6 (Probiotics, Berries & Zero-Cook Protein, pp. 140, 174)',
+            text: 'Fermented Cocojune coconut yogurt supports a resilient microbiome for both mom and baby, while pairing berries with clean protein and gentle Clover A2 milk gives cool, odor-free nourishment in three minutes.'
+          },
+          laurenTip: 'Whisk the protein powder with 2–3 Tbsp Clover A2 milk first into a silky mousse, then fold into cold Cocojune yogurt!',
+          ingredients: [
+            { item: 'Cocojune unsweetened vanilla coconut yogurt', amount: '3/4 cup', aisle: 'Dairy & Eggs' },
+            { item: 'Clover organic pasture-raised A2 milk', amount: '1/4 cup', aisle: 'Dairy & Eggs' },
+            { item: 'Clean chocolate or vanilla protein powder', amount: '1 scoop', aisle: 'Pantry & Broth' },
+            { item: 'Organic fresh blueberries', amount: '1/2 cup', aisle: 'Produce' }
+          ],
+          steps: [
+            { title: 'Whisk silky protein mousse', role: 'Easy Assist', text: 'Stir protein powder with Clover A2 milk in a chilled bowl until smooth and lump-free.' },
+            { title: 'Fold in Cocojune', role: 'Easy Assist', text: 'Swirl in creamy Cocojune coconut yogurt until light and pudding-like.' },
+            { title: 'Crown with blueberries', role: 'Easy Assist', text: 'Scatter fresh organic blueberries over top — zero cooking, zero kitchen smells!' }
+          ]
+        },
+        {
+          id: 'golden-sipping-broth',
+          title: 'Golden Sipping Beef Bone Broth with Ginger & Sea Salt',
+          shortTitle: 'Golden Bone Broth',
+          subtitle: 'Steaming mug of mineral-rich grass-fed beef bone broth steeped with fresh ginger and flaky salt.',
+          timeMin: 6,
+          mood: 'Brothy',
+          servings: 1,
+          nutrientTag: 'Glycine + Collagen',
+          artType: 'broth',
+          dietary: ['a2Gentle', 'glutenFree', 'quick15', 'nauseaFriendly'],
+          bookNote: {
+            chapter: 'Real Food for Pregnancy · Ch. 3 (Glycine, Collagen & Electrolytes, pp. 78–80)',
+            text: 'Your body’s need for glycine skyrockets in pregnancy to build baby’s skin, connective tissue, and your stretching belly. Warm salted beef bone broth with ginger calms queasy waves while replenishing sodium and trace minerals.'
+          },
+          laurenTip: 'Pour into Lauren’s favorite ceramic mug and melt in 1/2 tsp grass-fed butter for extra soothing richness.',
+          ingredients: [
+            { item: 'Organic grass-fed beef bone broth', amount: '2 cups', aisle: 'Pantry & Broth' },
+            { item: 'Fresh ginger (thinly sliced coins)', amount: '3 slices', aisle: 'Produce' },
+            { item: 'Unrefined flaky sea salt', amount: '1/4 tsp', aisle: 'Pantry & Broth' },
+            { item: 'Grass-fed butter (optional soothing swirl)', amount: '1/2 tsp', aisle: 'Dairy & Eggs' },
+            { item: 'Fresh lemon twist (optional)', amount: '1 squeeze', aisle: 'Produce' }
+          ],
+          steps: [
+            { title: 'Steep ginger in broth', role: 'Easy Assist', text: 'Warm beef bone broth with fresh ginger slices in a small saucepan for 5 minutes until fragrant and gently steaming.' },
+            { title: 'Season & sip warm', role: 'Easy Assist', text: 'Strain into a favorite mug, swirl in flaky sea salt and optional butter, and sip slowly while cozy.' }
+          ]
+        }
+      ];
+
+      const STAPLES = [
+        { id: 'st-cocojune', item: 'Cocojune Unsweetened Vanilla Coconut Yogurt', amount: '2 tubs', aisle: 'Dairy & Eggs', note: 'Morning staple', defaultOn: true },
+        { id: 'st-a2milk', item: 'Clover Organic Pasture-Raised A2 Milk', amount: '1 half-gal', aisle: 'Dairy & Eggs', note: 'Gentle A2 dairy', defaultOn: true },
+        { id: 'st-butcherbox', item: 'ButcherBox Thaw Check (Ribeye & Ground Beef)', amount: 'Fridge thaw', aisle: 'ButcherBox & Meat', note: 'Move to fridge tonight', defaultOn: true },
+        { id: 'st-eggs', item: 'Pasture-Raised Eggs (orange yolks)', amount: '2 dozen', aisle: 'Dairy & Eggs', note: 'Choline superstars', defaultOn: true },
+        { id: 'st-broth', item: 'Organic Grass-Fed Beef Bone Broth', amount: '3 cartons', aisle: 'Pantry & Broth', note: 'Ramen & sipping', defaultOn: true },
+        { id: 'st-berries', item: 'Organic Fresh Blueberries', amount: '2 packs', aisle: 'Produce', note: 'For Cocojune parfaits', defaultOn: false },
+        { id: 'st-sausage', item: 'Clean-Ingredient Chicken Sausage', amount: '2 packs', aisle: 'ButcherBox & Meat', note: 'Easy morning protein', defaultOn: false },
+        { id: 'st-butter', item: 'Grass-Fed Butter & Flaky Sea Salt', amount: '1 block', aisle: 'Dairy & Eggs', note: 'Nutrient absorption', defaultOn: true }
+      ];
+
+      const BOOK_WISDOM_CARDS = [
+        {
+          topic: 'Choline & Golden Yolks',
+          cite: 'Ch. 3 · p. 69',
+          body: 'Two pasture-raised eggs give ~300mg of choline — essential for baby’s brain and placenta. Egg-drop ramen and morning skillets make hitting 450mg effortless.'
+        },
+        {
+          topic: 'Glycine & Beef Bone Broth',
+          cite: 'Ch. 3 · p. 78',
+          body: 'Glycine becomes conditionally essential in pregnancy. Sipping salted beef bone broth with ginger calms nausea while supporting baby’s connective tissue.'
+        },
+        {
+          topic: 'ButcherBox Heme Iron',
+          cite: 'Ch. 3 · p. 74',
+          body: 'Grass-fed ribeye and taco beef provide the most bioavailable iron and zinc — making it easy and delicious to nourish expanding blood volume.'
+        },
+        {
+          topic: 'Protein-First Mornings',
+          cite: 'Ch. 6 · p. 173',
+          body: 'Starting with Cocojune + clean protein + Clover A2 milk (or chicken sausage & eggs) keeps blood sugar smooth and cuts afternoon energy crashes.'
+        }
+      ];
+
+      /* =========================================================================
+         2. BESPOKE INLINE SVG DISH ART (ALL 8 DISHES)
+      ========================================================================= */
+      function getDishSvg(artType) {
+        const svgs = {
+          ribeye: `
+            <svg viewBox="0 0 240 156" fill="none" aria-hidden="true">
+              <rect width="240" height="156" fill="#F6EFE0"/>
+              <circle cx="192" cy="34" r="44" fill="#A8BC72" opacity="0.2"/>
+              <circle cx="46" cy="126" r="36" fill="#C99137" opacity="0.16"/>
+              <!-- Skillet handle -->
+              <rect x="172" y="72" width="52" height="14" rx="7" fill="#2A4038"/>
+              <circle cx="214" cy="79" r="3.5" fill="#F6EFE0"/>
+              <!-- Cast iron skillet -->
+              <circle cx="116" cy="80" r="62" fill="#253F34"/>
+              <circle cx="116" cy="80" r="54" fill="#324F43"/>
+              <!-- Whipped potatoes cloud -->
+              <path d="M74 106 C64 90 80 76 98 82 C108 72 126 84 118 102 C110 116 84 118 74 106 Z" fill="#FFFDF2"/>
+              <path d="M84 96 Q96 90 107 97" stroke="#E4D7B7" stroke-width="2" stroke-linecap="round"/>
+              <!-- Seared Ribeye -->
+              <path d="M98 44 C126 36 160 54 156 80 C152 104 124 112 108 98 C96 86 82 54 98 44 Z" fill="#8D432A"/>
+              <path d="M106 52 C126 46 148 60 146 78 C144 92 124 98 112 88 C104 80 96 58 106 52 Z" fill="#A95638"/>
+              <!-- Grill marks -->
+              <path d="M112 56 L138 66 M108 68 L142 80 M112 81 L134 90" stroke="#5A2616" stroke-width="2.5" stroke-linecap="round" opacity="0.72"/>
+              <!-- Melting Garlic Herb Butter Pat -->
+              <ellipse cx="128" cy="72" rx="14" ry="8" fill="#F2D28B" opacity="0.55"/>
+              <rect x="120" y="65" width="16" height="12" rx="3" transform="rotate(-12 120 65)" fill="#F7DC8C" stroke="#C99137" stroke-width="1.2"/>
+              <!-- Rosemary sprig & garlic -->
+              <path d="M82 64 Q94 54 106 58" stroke="#A8BC72" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="88" cy="58" r="2.2" fill="#A8BC72"/>
+              <circle cx="96" cy="54" r="2.2" fill="#A8BC72"/>
+              <ellipse cx="144" cy="108" rx="7" ry="5" fill="#F4E2B8" stroke="#C99137" stroke-width="1"/>
+              <circle cx="40" cy="36" r="2" fill="#C99137"/>
+              <path d="M40 28 L41.5 34.5 L48 36 L41.5 37.5 L40 44 L38.5 37.5 L32 36 L38.5 34.5 Z" fill="#C99137" opacity="0.55"/>
+            </svg>`,
+          tacos: `
+            <svg viewBox="0 0 240 156" fill="none" aria-hidden="true">
+              <rect width="240" height="156" fill="#FAF2DF"/>
+              <circle cx="52" cy="40" r="40" fill="#E8C06C" opacity="0.22"/>
+              <circle cx="196" cy="122" r="42" fill="#176B56" opacity="0.1"/>
+              <!-- Oval stoneware platter -->
+              <ellipse cx="120" cy="96" rx="86" ry="42" fill="#FFFDF2" stroke="#D7C8A6" stroke-width="2"/>
+              <ellipse cx="120" cy="96" rx="76" ry="34" fill="#F4ECD6"/>
+              <!-- Back Soft Taco -->
+              <path d="M58 92 C64 46 132 44 140 90 Z" fill="#F0D49B" stroke="#C99137" stroke-width="1.6"/>
+              <path d="M68 86 C78 64 120 62 130 86" fill="#7D442B"/>
+              <path d="M74 74 Q94 64 118 76" stroke="#EAB43B" stroke-width="4" stroke-linecap="round"/>
+              <!-- Front Soft Taco -->
+              <path d="M92 106 C100 54 176 54 184 106 Z" fill="#F5DFB0" stroke="#C99137" stroke-width="1.8"/>
+              <path d="M104 98 C114 74 162 72 172 98" fill="#8B4B2E"/>
+              <!-- Melted Cheddar + Crema Drizzle -->
+              <path d="M110 88 Q128 74 144 86 T166 84" stroke="#F0B93A" stroke-width="5" stroke-linecap="round"/>
+              <path d="M114 90 Q124 80 134 90 T158 88" stroke="#FFFDF2" stroke-width="3" stroke-linecap="round"/>
+              <!-- Cilantro leaves & Lime Wedge -->
+              <circle cx="132" cy="78" r="3.5" fill="#176B56"/>
+              <circle cx="150" cy="80" r="3" fill="#A8BC72"/>
+              <path d="M54 106 A18 18 0 0 0 84 114 Z" fill="#A8BC72" stroke="#176B56" stroke-width="1.5"/>
+              <path d="M58 106 A13 13 0 0 0 80 112 Z" fill="#DCE8B2"/>
+            </svg>`,
+          ramen: `
+            <svg viewBox="0 0 240 156" fill="none" aria-hidden="true">
+              <rect width="240" height="156" fill="#EFF3E2"/>
+              <circle cx="186" cy="36" r="40" fill="#C99137" opacity="0.18"/>
+              <!-- Steam curls -->
+              <path d="M96 34 Q90 22 98 12" stroke="#C99137" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+              <path d="M122 30 Q116 18 124 8" stroke="#176B56" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+              <path d="M146 36 Q140 24 148 14" stroke="#C99137" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+              <!-- Ceramic Bowl -->
+              <path d="M52 72 C52 132 188 132 188 72 Z" fill="#176B56"/>
+              <path d="M62 88 Q120 100 178 88" stroke="#E8C06C" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+              <!-- Golden Beef Bone Broth -->
+              <ellipse cx="120" cy="72" rx="68" ry="24" fill="#FFFDF2" stroke="#176B56" stroke-width="2.5"/>
+              <ellipse cx="120" cy="73" rx="61" ry="19" fill="#D79B42"/>
+              <!-- Cozy Wavy Noodles -->
+              <path d="M74 72 Q88 64 102 72 T132 72 T162 72" stroke="#F8E7BA" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+              <path d="M80 79 Q96 72 112 80 T146 78" stroke="#F8E7BA" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <!-- Silky Egg-Drop Ribbons -->
+              <path d="M86 67 C104 60 116 84 138 68 C148 62 158 72 154 78" stroke="#FCE28B" stroke-width="5.5" stroke-linecap="round" fill="none" opacity="0.92"/>
+              <!-- Spinach & Green Onion Rings -->
+              <ellipse cx="92" cy="76" rx="10" ry="6" transform="rotate(-14 92 76)" fill="#2B7E64"/>
+              <ellipse cx="148" cy="77" rx="9" ry="5" transform="rotate(15 148 77)" fill="#A8BC72"/>
+              <circle cx="118" cy="69" r="3.5" stroke="#1E7D65" stroke-width="2" fill="#EFF4DF"/>
+              <circle cx="131" cy="77" r="3" stroke="#1E7D65" stroke-width="1.8" fill="#EFF4DF"/>
+              <!-- Chopsticks -->
+              <line x1="154" y1="54" x2="224" y2="30" stroke="#7E5629" stroke-width="3.2" stroke-linecap="round"/>
+              <line x1="160" y1="62" x2="226" y2="44" stroke="#9B6E3A" stroke-width="3" stroke-linecap="round"/>
+            </svg>`,
+          mac: `
+            <svg viewBox="0 0 240 156" fill="none" aria-hidden="true">
+              <rect width="240" height="156" fill="#FBF2DA"/>
+              <circle cx="54" cy="116" r="44" fill="#A8BC72" opacity="0.22"/>
+              <circle cx="188" cy="36" r="34" fill="#C99137" opacity="0.2"/>
+              <!-- Stoneware Bowl -->
+              <path d="M56 76 C58 130 182 130 184 76 Z" fill="#FFFDF2" stroke="#C99137" stroke-width="2"/>
+              <path d="M72 98 Q120 112 168 98" stroke="#A8BC72" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <!-- Velvety Cheddar-Squash Sauce Pool -->
+              <ellipse cx="120" cy="76" rx="64" ry="24" fill="#F3B83E"/>
+              <ellipse cx="120" cy="76" rx="56" ry="18" fill="#F7C95C"/>
+              <!-- Elbow Macaroni Curls -->
+              <g stroke="#E39724" stroke-width="8" stroke-linecap="round" fill="none">
+                <path d="M84 74 C88 64 100 64 102 74"/>
+                <path d="M108 68 C114 58 126 60 128 70"/>
+                <path d="M134 72 C140 62 152 64 154 74"/>
+                <path d="M94 84 C100 76 112 78 114 86"/>
+                <path d="M122 84 C128 74 140 76 142 85"/>
+              </g>
+              <g stroke="#FCE094" stroke-width="3.2" stroke-linecap="round" fill="none">
+                <path d="M86 72 C90 65 98 65 100 72"/>
+                <path d="M110 66 C115 60 123 61 125 68"/>
+                <path d="M136 70 C141 64 149 65 151 72"/>
+                <path d="M96 82 C101 77 109 78 111 84"/>
+                <path d="M124 82 C129 76 137 77 139 83"/>
+              </g>
+              <!-- Sage leaf garnish -->
+              <path d="M118 62 C116 50 130 46 134 56 C128 62 122 63 118 62 Z" fill="#176B56"/>
+              <path d="M116 64 C106 54 96 60 104 68 C110 68 114 66 116 64 Z" fill="#A8BC72"/>
+            </svg>`,
+          enchilada: `
+            <svg viewBox="0 0 240 156" fill="none" aria-hidden="true">
+              <rect width="240" height="156" fill="#F6EDDB"/>
+              <circle cx="196" cy="118" r="42" fill="#A8BC72" opacity="0.2"/>
+              <!-- Baking Dish -->
+              <rect x="44" y="42" width="152" height="84" rx="22" fill="#176B56"/>
+              <rect x="34" y="68" width="16" height="30" rx="7" fill="#176B56"/>
+              <rect x="190" y="68" width="16" height="30" rx="7" fill="#176B56"/>
+              <rect x="53" y="51" width="134" height="66" rx="15" fill="#B84B32"/>
+              <!-- Enchilada Rolls with Bubbling Cheddar -->
+              <rect x="61" y="58" width="118" height="16" rx="8" fill="#E6A13C"/>
+              <rect x="61" y="76" width="118" height="16" rx="8" fill="#EEA942"/>
+              <rect x="61" y="94" width="118" height="16" rx="8" fill="#E29A34"/>
+              <!-- Golden Cheese Melts & Crema Zigzag -->
+              <ellipse cx="92" cy="66" rx="14" ry="5" fill="#FCE295" opacity="0.8"/>
+              <ellipse cx="144" cy="84" rx="16" ry="5" fill="#FCE295" opacity="0.8"/>
+              <path d="M68 68 Q94 58 118 72 T170 68" stroke="#FFFDF2" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <path d="M70 98 Q98 88 124 102 T168 96" stroke="#FFFDF2" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <!-- Green Onion Dots -->
+              <circle cx="88" cy="84" r="3" fill="#176B56"/>
+              <circle cx="122" cy="65" r="3" fill="#A8BC72"/>
+              <circle cx="152" cy="102" r="3" fill="#176B56"/>
+              <circle cx="110" cy="100" r="2.6" fill="#A8BC72"/>
+            </svg>`,
+          skillet: `
+            <svg viewBox="0 0 240 156" fill="none" aria-hidden="true">
+              <rect width="240" height="156" fill="#F8F1DC"/>
+              <circle cx="48" cy="40" r="36" fill="#E8C06C" opacity="0.25"/>
+              <!-- Skillet -->
+              <rect x="170" y="74" width="52" height="12" rx="6" fill="#253F34"/>
+              <circle cx="116" cy="80" r="60" fill="#253F34"/>
+              <circle cx="116" cy="80" r="52" fill="#355246"/>
+              <!-- Spinach leaves -->
+              <ellipse cx="86" cy="56" rx="14" ry="8" transform="rotate(-24 86 56)" fill="#2D856B"/>
+              <ellipse cx="142" cy="106" rx="14" ry="8" transform="rotate(20 142 106)" fill="#A8BC72"/>
+              <!-- Egg 1 -->
+              <path d="M74 86 C70 66 96 58 110 72 C122 84 112 108 92 106 C80 105 76 96 74 86 Z" fill="#FFFDF2"/>
+              <circle cx="94" cy="84" r="12" fill="#F29E26"/>
+              <circle cx="90" cy="80" r="3.5" fill="#FCE094" opacity="0.8"/>
+              <!-- Egg 2 -->
+              <path d="M114 66 C116 46 146 44 154 62 C162 78 144 96 126 90 C116 86 112 76 114 66 Z" fill="#FFFDF2"/>
+              <circle cx="135" cy="68" r="11.5" fill="#F29E26"/>
+              <circle cx="131" cy="64" r="3.2" fill="#FCE094" opacity="0.8"/>
+              <!-- Chicken Sausage Coins -->
+              <ellipse cx="146" cy="96" rx="11" ry="8" fill="#B96545" stroke="#8C4227" stroke-width="1.5"/>
+              <ellipse cx="122" cy="112" rx="10" ry="7.5" fill="#C47150" stroke="#8C4227" stroke-width="1.5"/>
+              <ellipse cx="78" cy="106" rx="9.5" ry="7" fill="#B96545" stroke="#8C4227" stroke-width="1.5"/>
+            </svg>`,
+          parfait: `
+            <svg viewBox="0 0 240 156" fill="none" aria-hidden="true">
+              <rect width="240" height="156" fill="#F3F2E4"/>
+              <circle cx="120" cy="78" r="56" fill="#A8BC72" opacity="0.18"/>
+              <!-- Parfait Coupe Foot -->
+              <path d="M96 134 L144 134 L132 122 L108 122 Z" fill="#E2DEC8" stroke="#176B56" stroke-width="1.5"/>
+              <rect x="115" y="108" width="10" height="16" fill="#E2DEC8"/>
+              <!-- Glass Bowl -->
+              <path d="M70 62 C70 112 170 112 170 62 Z" fill="#FFFDF2" stroke="#176B56" stroke-width="2"/>
+              <!-- Protein Mousse Swirl Layer -->
+              <path d="M78 78 C96 86 144 86 162 78 C156 100 84 100 78 78 Z" fill="#D5B89E"/>
+              <!-- Creamy Cocojune Cloud -->
+              <path d="M74 64 C84 44 108 42 120 48 C134 40 158 46 166 64 C148 76 92 76 74 64 Z" fill="#FFFDF2" stroke="#E4DAC1" stroke-width="1.4"/>
+              <!-- Plump Blueberries -->
+              <circle cx="96" cy="54" r="8" fill="#3B4F7A"/>
+              <circle cx="94" cy="51" r="2.2" fill="#89A1D1" opacity="0.7"/>
+              <circle cx="114" cy="46" r="8.5" fill="#2F4066"/>
+              <circle cx="111" cy="43" r="2.2" fill="#89A1D1" opacity="0.7"/>
+              <circle cx="132" cy="52" r="8" fill="#3B4F7A"/>
+              <circle cx="148" cy="58" r="7" fill="#465D8E"/>
+              <circle cx="106" cy="60" r="7" fill="#465D8E"/>
+              <!-- Mint Sprout -->
+              <path d="M126 38 C126 24 142 22 146 32 C138 38 132 39 126 38 Z" fill="#176B56"/>
+              <path d="M124 38 C118 26 106 28 110 38 C116 40 120 39 124 38 Z" fill="#A8BC72"/>
+            </svg>`,
+          broth: `
+            <svg viewBox="0 0 240 156" fill="none" aria-hidden="true">
+              <rect width="240" height="156" fill="#F5EFDA"/>
+              <circle cx="120" cy="84" r="58" fill="#E8C06C" opacity="0.22"/>
+              <!-- Botanical Steam Wisps -->
+              <path d="M102 44 Q94 28 106 16" stroke="#C99137" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M124 40 Q116 24 128 12" stroke="#176B56" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+              <path d="M144 46 Q138 32 148 20" stroke="#C99137" stroke-width="2" stroke-linecap="round"/>
+              <!-- Mug Handle -->
+              <path d="M162 72 C188 72 188 112 160 112" stroke="#176B56" stroke-width="8" stroke-linecap="round" fill="none"/>
+              <!-- Speckled Ceramic Mug -->
+              <path d="M74 62 L166 62 L160 120 C158 132 82 132 80 120 Z" fill="#FFFDF2" stroke="#176B56" stroke-width="2.4"/>
+              <path d="M84 94 Q120 104 156 94" stroke="#A8BC72" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+              <circle cx="96" cy="110" r="1.8" fill="#C99137"/>
+              <circle cx="120" cy="114" r="2" fill="#176B56" opacity="0.5"/>
+              <circle cx="142" cy="108" r="1.8" fill="#C99137"/>
+              <!-- Luminous Golden Bone Broth -->
+              <ellipse cx="120" cy="62" rx="46" ry="14" fill="#D49435"/>
+              <ellipse cx="120" cy="63" rx="38" ry="9" fill="#E6AE4F"/>
+              <!-- Ginger Coins floating -->
+              <ellipse cx="108" cy="62" rx="10" ry="4.5" fill="#F7E3A8" stroke="#C99137" stroke-width="1"/>
+              <ellipse cx="134" cy="64" rx="9" ry="4" fill="#F7E3A8" stroke="#C99137" stroke-width="1"/>
+              <!-- Sea salt sparkles -->
+              <circle cx="122" cy="59" r="1.6" fill="#FFFDF2"/>
+              <circle cx="118" cy="65" r="1.4" fill="#FFFDF2"/>
+            </svg>`
+        };
+        return svgs[artType] || svgs.ramen;
+      }
+
+      function getAnimalMiniSvg(animal) {
+        const el = document.querySelector(`.critter-${animal} svg`);
+        return el ? el.outerHTML : '';
+      }
+
+      /* =========================================================================
+         3. APPLICATION STATE
+      ========================================================================= */
+      const state = {
+        view: 'lauren', // 'lauren' | 'tannen'
+        activeMood: 'All',
+        activeDietary: new Set(),
+        // Map of Mon-Thu slots -> recipeId (pre-seeded with 2 Lauren faves so live state feels lush!)
+        weeklySlots: {
+          Mon: 'ground-beef-tacos',
+          Tue: 'egg-drop-ramen',
+          Wed: null,
+          Thu: null
+        },
+        // Extra dishes beyond 4 slots
+        extraBoxIds: [],
+        // Staples toggled on
+        stapleIds: new Set(STAPLES.filter((s) => s.defaultOn).map((s) => s.id)),
+        loveNote: 'Craving extra melted cheddar & warm broth this week! 💛',
+        sentToTannenAt: null,
+        // Interactive Grocery Checklist
+        checkedGroceries: new Set(),
+        customGroceries: [],
+        // Tea Crew Ritual state
+        activeAnimal: null,
+        hydrationCups: 2,
+        wisdomIdx: 0,
+        discoMode: false,
+        // Currently inspected recipe in sheet
+        activeRecipeId: null
+      };
+
+      /* =========================================================================
+         4. HELPERS
+      ========================================================================= */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getRecipeById(id) {
+        return RECIPES.find((r) => r.id === id) || null;
+      }
+
+      function getAllBoxRecipeIds() {
+        const slotIds = DAYS.map((d) => state.weeklySlots[d]).filter(Boolean);
+        return [...slotIds, ...state.extraBoxIds];
+      }
+
+      function findRecipeDay(recipeId) {
+        for (const day of DAYS) {
+          if (state.weeklySlots[day] === recipeId) return day;
+        }
+        if (state.extraBoxIds.includes(recipeId)) return 'Extra';
+        return null;
+      }
+
+      function isInBox(recipeId) {
+        return findRecipeDay(recipeId) !== null;
+      }
+
+      function addRecipeToBox(recipeId, preferredDay = null) {
+        if (isInBox(recipeId)) {
+          if (preferredDay && DAYS.includes(preferredDay)) {
+            moveRecipeToDay(recipeId, preferredDay);
+          }
+          return;
+        }
+        if (preferredDay && DAYS.includes(preferredDay)) {
+          const displaced = state.weeklySlots[preferredDay];
+          state.weeklySlots[preferredDay] = recipeId;
+          if (displaced && displaced !== recipeId) {
+            const openDay = DAYS.find((d) => !state.weeklySlots[d]);
+            if (openDay) state.weeklySlots[openDay] = displaced;
+            else if (!state.extraBoxIds.includes(displaced)) state.extraBoxIds.push(displaced);
+          }
+        } else {
+          const firstEmpty = DAYS.find((d) => !state.weeklySlots[d]);
+          if (firstEmpty) {
+            state.weeklySlots[firstEmpty] = recipeId;
+          } else {
+            state.extraBoxIds.push(recipeId);
+          }
+        }
+        const r = getRecipeById(recipeId);
+        const slot = findRecipeDay(recipeId);
+        showToast(`🌿 Added ${r ? r.shortTitle : 'dish'} to ${slot === 'Extra' ? 'My Box' : slot}!`);
+        renderAll();
+      }
+
+      function moveRecipeToDay(recipeId, targetDay) {
+        const currentDay = findRecipeDay(recipeId);
+        if (currentDay === targetDay) return;
+        const targetPrev = state.weeklySlots[targetDay];
+        if (currentDay && DAYS.includes(currentDay)) {
+          state.weeklySlots[currentDay] = targetPrev || null;
+        } else {
+          state.extraBoxIds = state.extraBoxIds.filter((id) => id !== recipeId);
+          if (targetPrev) state.extraBoxIds.push(targetPrev);
+        }
+        state.weeklySlots[targetDay] = recipeId;
+        const r = getRecipeById(recipeId);
+        showToast(`✨ Scheduled ${r ? r.shortTitle : 'dish'} for ${targetDay}`);
+        renderAll();
+      }
+
+      function removeRecipeFromBox(recipeId) {
+        let removed = false;
+        for (const day of DAYS) {
+          if (state.weeklySlots[day] === recipeId) {
+            state.weeklySlots[day] = null;
+            removed = true;
+          }
+        }
+        if (state.extraBoxIds.includes(recipeId)) {
+          state.extraBoxIds = state.extraBoxIds.filter((id) => id !== recipeId);
+          removed = true;
+        }
+        // Promote first extra dish into freed slot
+        if (removed && state.extraBoxIds.length > 0) {
+          const openDay = DAYS.find((d) => !state.weeklySlots[d]);
+          if (openDay) {
+            state.weeklySlots[openDay] = state.extraBoxIds.shift();
+          }
+        }
+        if (removed) {
+          const r = getRecipeById(recipeId);
+          showToast(`Removed ${r ? r.shortTitle : 'dish'} from Box`);
+          renderAll();
+        }
+      }
+
+      function toggleRecipeInBox(recipeId) {
+        if (isInBox(recipeId)) {
+          removeRecipeFromBox(recipeId);
+        } else {
+          addRecipeToBox(recipeId);
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const banner = document.getElementById('toast-banner');
+        banner.textContent = msg;
+        banner.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => banner.classList.remove('show'), 2600);
+      }
+
+      function getFilteredRecipes() {
+        return RECIPES.filter((r) => {
+          if (state.activeMood !== 'All' && r.mood !== state.activeMood) return false;
+          for (const flag of state.activeDietary) {
+            if (!r.dietary.includes(flag)) return false;
+          }
+          return true;
+        });
+      }
+
+      /* =========================================================================
+         5. RENDERERS
+      ========================================================================= */
+      function renderCountsAndGardenGrowth() {
+        const allIds = getAllBoxRecipeIds();
+        const count = allIds.length;
+        const filledDaysCount = DAYS.filter((d) => Boolean(state.weeklySlots[d])).length;
+
+        document.getElementById('header-box-count').textContent = String(count);
+        document.getElementById('tab-box-count').textContent = String(count);
+
+        // Update sprout dots & dynamic blooming SVG leaves inside the arched garden!
+        const dots = document.querySelectorAll('#sprout-dots .sprout-dot');
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('grown', idx < filledDaysCount);
+        });
+
+        for (let i = 1; i <= 4; i++) {
+          const leaf = document.getElementById(`growth-leaf-${i}`);
+          if (leaf) leaf.classList.toggle('bloomed', i <= filledDaysCount);
+        }
+
+        const meterText = document.getElementById('sprout-meter-text');
+        if (filledDaysCount === 0) {
+          meterText.textContent = 'Plant your first dinner below';
+        } else if (filledDaysCount === 4) {
+          meterText.textContent = count > 4
+            ? `Full garden blooming! (${count} in Box)`
+            : 'All 4 dinners blooming!';
+        } else {
+          meterText.textContent = `${filledDaysCount} of 4 dinners sprouted`;
+        }
+      }
+
+      function renderPlannerStrip() {
+        const strip = document.getElementById('planner-strip');
+        const extraCount = state.extraBoxIds.length;
+        const filledCount = DAYS.filter((d) => Boolean(state.weeklySlots[d])).length;
+
+        strip.innerHTML = DAYS.map((day) => {
+          const recipeId = state.weeklySlots[day];
+          const recipe = recipeId ? getRecipeById(recipeId) : null;
+          if (recipe) {
+            return `
+              <div class="day-slot filled" role="button" tabindex="0" data-open-recipe="${recipe.id}" aria-label="${day}: ${escapeHtml(recipe.title)}. Tap to open recipe.">
+                <div class="day-slot-top">
+                  <span class="day-label">${day}</span>
+                  <button type="button" class="day-remove-btn" data-remove-day="${day}" aria-label="Remove ${escapeHtml(recipe.shortTitle)} from ${day}">✕</button>
+                </div>
+                <div class="day-dish-name">${escapeHtml(recipe.shortTitle)}</div>
+              </div>
+            `;
+          }
+          return `
+            <button type="button" class="day-slot empty" data-empty-day="${day}" aria-label="${day}: open slot. Tap to pick a dish.">
+              <div class="day-slot-top">
+                <span class="day-label">${day}</span>
+                <span aria-hidden="true" style="font-size:0.78rem;">+</span>
+              </div>
+              <div class="day-empty-copy">Pick a dish</div>
+            </button>
+          `;
+        }).join('');
+
+        document.getElementById('planner-count-label').textContent =
+          extraCount > 0 ? `${filledCount}/4 + ${extraCount} extra` : `${filledCount} / 4 filled`;
+        document.getElementById('planner-status-copy').textContent =
+          filledCount === 4
+            ? 'Caravan is full & ready to send to Tannen!'
+            : 'Slots fill live as you tap + Box below';
+      }
+
+      function renderFilters() {
+        const rail = document.getElementById('mood-chips-rail');
+        rail.innerHTML = MOODS.map((m) => {
+          const count = m.id === 'All'
+            ? RECIPES.length
+            : RECIPES.filter((r) => r.mood === m.id).length;
+          const active = state.activeMood === m.id;
+          return `
+            <button type="button" class="mood-chip" data-mood="${escapeHtml(m.id)}" aria-pressed="${active}">
+              <span>${escapeHtml(m.label)}</span>
+              <span class="mood-chip-count">${count}</span>
+            </button>
+          `;
+        }).join('');
+
+        const dietWrap = document.getElementById('dietary-pills-wrap');
+        dietWrap.innerHTML = DIETARY_PILLS.map((p) => {
+          const active = state.activeDietary.has(p.id);
+          return `
+            <button type="button" class="diet-pill" data-diet="${p.id}" aria-pressed="${active}">
+              ${active ? '✓ ' : ''}${escapeHtml(p.label)}
+            </button>
+          `;
+        }).join('');
+
+        const badge = document.getElementById('dietary-active-badge');
+        if (state.activeDietary.size > 0) {
+          badge.textContent = `${state.activeDietary.size} active`;
+          badge.classList.add('visible');
+        } else {
+          badge.classList.remove('visible');
+        }
+      }
+
+      function renderRecipeGrid() {
+        const grid = document.getElementById('recipe-grid');
+        const list = getFilteredRecipes();
+        const heading = document.getElementById('menu-heading');
+        const countEl = document.getElementById('menu-count');
+
+        heading.textContent = state.activeMood === 'All' ? "Lauren's Menu" : `${state.activeMood} Picks`;
+        countEl.textContent = `${list.length} ${list.length === 1 ? 'dish' : 'dishes'}`;
+
+        if (list.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-menu-state">
+              <div style="font-size: 1.5rem;" aria-hidden="true">🌿</div>
+              <div style="font-family: var(--font-display); font-size: 1.05rem; font-weight: 600;">No dishes match that exact mix</div>
+              <p style="font-size: 0.82rem; color: var(--ink-muted); max-width: 260px;">
+                Try clearing a dietary pill or switching back to All cravings.
+              </p>
+              <button type="button" class="btn-primary" id="reset-filters-btn">Show all 8 dishes</button>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = list.map((r) => {
+          const slot = findRecipeDay(r.id);
+          const added = slot !== null;
+          return `
+            <article class="recipe-tile ${added ? 'in-box' : ''}" data-open-recipe="${r.id}" tabindex="0" role="button" aria-label="${escapeHtml(r.title)}, ${r.timeMin} minutes. Tap for full recipe.">
+              <div class="recipe-art-wrap">
+                ${getDishSvg(r.artType)}
+                <span class="tile-time-badge">${r.timeMin}m</span>
+                ${added ? `<span class="tile-day-pill">${slot === 'Extra' ? 'In Box' : slot}</span>` : ''}
+              </div>
+              <div class="recipe-tile-body">
+                <span class="tile-mood-tag">${escapeHtml(r.mood)}</span>
+                <h3 class="tile-title">${escapeHtml(r.title)}</h3>
+                <p class="tile-subtitle">${escapeHtml(r.subtitle)}</p>
+                <div class="tile-footer">
+                  <span class="tile-nutrient">${escapeHtml(r.nutrientTag)}</span>
+                  <button
+                    type="button"
+                    class="tile-add-btn ${added ? 'added' : ''}"
+                    data-toggle-box="${r.id}"
+                    aria-label="${added ? 'Remove from Box' : 'Add to Box'}: ${escapeHtml(r.shortTitle)}"
+                  >
+                    ${added ? '✓ In Box' : '+ Box'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      /* =========================================================================
+         6. TEA CREW INTERACTIVE DAILY RITUALS
+      ========================================================================= */
+      function renderRitualCard() {
+        const card = document.getElementById('ritual-card');
+        document.querySelectorAll('.garden-critter').forEach((btn) => {
+          btn.classList.toggle('active-critter', btn.dataset.animal === state.activeAnimal);
+        });
+
+        const discoStopPill = document.getElementById('disco-stop-pill');
+        const arch = document.getElementById('garden-arch');
+        arch.classList.toggle('disco-active', state.discoMode);
+        discoStopPill.classList.toggle('visible', state.discoMode);
+
+        if (!state.activeAnimal) {
+          card.classList.remove('open');
+          card.innerHTML = '';
+          return;
+        }
+
+        const animal = state.activeAnimal;
+        const avatar = getAnimalMiniSvg(animal);
+        let eyebrow = '';
+        let title = '';
+        let bodyHtml = '';
+        let actionsHtml = '';
+
+        if (animal === 'sloth') {
+          eyebrow = 'Gray Sloth · Slow Creamy Comfort';
+          title = '“Sooo cozy… extra mushy vibes today.”';
+          bodyHtml = `<p class="ritual-body">Sloth votes for low-effort, velvety comfort — zero crunch, zero stress. Filter your menu to Creamy &amp; nausea-gentle picks, or jump straight into Whipped Potatoes &amp; Mac.</p>`;
+          actionsHtml = `
+            <button type="button" class="btn-primary" data-ritual-action="filter-creamy">Filter Creamy Comfort</button>
+            <button type="button" class="btn-secondary" data-ritual-action="open-ribeye">See Ribeye &amp; Mash</button>
+          `;
+        } else if (animal === 'kitty') {
+          eyebrow = 'Pink Kitty · Mac & Cheese Pick';
+          title = '“Purrr~ velvety real-food mac & cheese?!”';
+          bodyHtml = `<p class="ritual-body">Kitty’s signature pick: sharp aged cheddar + invisible blended squash + Clover A2 milk. High protein, 100% liquid gold.</p>`;
+          const macAdded = isInBox('velvety-mac-cheese');
+          actionsHtml = `
+            <button type="button" class="btn-primary" data-ritual-action="open-mac">Open Mac Recipe</button>
+            <button type="button" class="btn-secondary" data-ritual-action="add-mac">${macAdded ? '✓ Already in Box' : '+ Add Mac to Box'}</button>
+          `;
+        } else if (animal === 'platypus') {
+          eyebrow = 'Pink & Yellow Platypus · Hydration & Broth Check';
+          title = '“Waddle check! Sip water or warm broth.”';
+          const cups = [1, 2, 3, 4].map((n) => `
+            <button type="button" class="cup-btn ${state.hydrationCups >= n ? 'filled' : ''}" data-cup="${n}" aria-label="Hydration check cup ${n}">
+              <span style="font-size:1.1rem;" aria-hidden="true">${state.hydrationCups >= n ? '✨' : '💧'}</span>
+              <span>Cup ${n}</span>
+            </button>
+          `).join('');
+          bodyHtml = `
+            <p class="ritual-body" style="margin-bottom:6px;">Tap cups as you sip today (${state.hydrationCups}/4 checked). Warm salted beef bone broth counts double for electrolytes!</p>
+            <div class="hydration-cups">${cups}</div>
+          `;
+          actionsHtml = `
+            <button type="button" class="btn-primary" data-ritual-action="filter-brothy">Show Brothy Picks</button>
+            <button type="button" class="btn-secondary" data-ritual-action="open-broth">Sipping Broth Recipe</button>
+          `;
+        } else if (animal === 'owl') {
+          const note = BOOK_WISDOM_CARDS[state.wisdomIdx % BOOK_WISDOM_CARDS.length];
+          eyebrow = `Mint Owl · Book Note Wisdom (${state.wisdomIdx + 1}/${BOOK_WISDOM_CARDS.length})`;
+          title = note.topic;
+          bodyHtml = `<p class="ritual-body">${escapeHtml(note.body)} <strong style="color:var(--gold); display:block; margin-top:4px; font-size:0.74rem;">📖 Real Food for Pregnancy · ${escapeHtml(note.cite)}</strong></p>`;
+          actionsHtml = `
+            <button type="button" class="btn-primary" data-ritual-action="next-wisdom">Next Book Note →</button>
+            <button type="button" class="btn-secondary" data-ritual-action="filter-choline">High-Choline Dishes</button>
+          `;
+        } else if (animal === 'hippo') {
+          eyebrow = 'Lavender Hippo · Surprise Box & Mini Disco';
+          title = state.discoMode ? '“DJ Hippo is spinning! 🪩✨”' : '“Want a surprise pick or a garden mini disco?”';
+          bodyHtml = `<p class="ritual-body">Let Hippo toss an unpicked Lauren favorite into your weekly caravan, or drop neon rave shades on the whole tea crew!</p>`;
+          actionsHtml = `
+            <button type="button" class="btn-primary" data-ritual-action="surprise-add">🎲 Surprise Me (+ Box)</button>
+            <button type="button" class="btn-gold" data-ritual-action="toggle-disco">${state.discoMode ? 'Stop Mini Disco' : '🪩 Mini Disco'}</button>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="ritual-head">
+            <div class="ritual-title-group">
+              <div class="ritual-avatar">${avatar}</div>
+              <div>
+                <div class="ritual-eyebrow">${eyebrow}</div>
+                <div class="ritual-title">${title}</div>
+              </div>
+            </div>
+            <button type="button" class="ritual-close" id="ritual-close-btn" aria-label="Close tea ritual">✕</button>
+          </div>
+          ${bodyHtml}
+          <div class="ritual-actions">${actionsHtml}</div>
+        `;
+        card.classList.add('open');
+      }
+
+      /* =========================================================================
+         7. RECIPE SHEET (<dialog>)
+      ========================================================================= */
+      function openRecipeSheet(recipeId) {
+        const recipe = getRecipeById(recipeId);
+        if (!recipe) return;
+        state.activeRecipeId = recipeId;
+        renderRecipeSheetContent();
+        const dialog = document.getElementById('recipe-dialog');
+        if (!dialog.open) dialog.showModal();
+      }
+
+      function renderRecipeSheetContent() {
+        const recipe = getRecipeById(state.activeRecipeId);
+        if (!recipe) return;
+        const slot = findRecipeDay(recipe.id);
+        const added = slot !== null;
+
+        document.getElementById('recipe-dialog-eyebrow').textContent = `${recipe.mood} · ${recipe.timeMin} min`;
+
+        const body = document.getElementById('recipe-dialog-body');
+        body.innerHTML = `
+          <div class="recipe-sheet-art">${getDishSvg(recipe.artType)}</div>
+          <h2 class="recipe-sheet-title" id="recipe-dialog-title">${escapeHtml(recipe.title)}</h2>
+          <p class="recipe-sheet-sub">${escapeHtml(recipe.subtitle)}</p>
+
+          <div class="recipe-meta-pills">
+            <span class="meta-pill">⏱ ${recipe.timeMin} min</span>
+            <span class="meta-pill">🍽 Serves ${recipe.servings}</span>
+            <span class="meta-pill">✨ ${escapeHtml(recipe.nutrientTag)}</span>
+            ${slot ? `<span class="meta-pill" style="background:var(--accent-soft);">📅 Planned: ${slot}</span>` : ''}
+          </div>
+
+          <details class="book-note-details">
+            <summary class="book-note-summary">
+              <span>📖 Real Food Book Note</span>
+              <span style="font-size:0.74rem; color:var(--gold);">Tap to read ▾</span>
+            </summary>
+            <div class="book-note-body">
+              <p>${escapeHtml(recipe.bookNote.text)}</p>
+              <span class="book-note-cite">${escapeHtml(recipe.bookNote.chapter)}</span>
+            </div>
+          </details>
+
+          <div style="padding: 10px 12px; border-radius: 14px; background: var(--accent-soft); border: 1px solid rgba(123,146,71,0.3); font-size: 0.81rem; color: var(--ink); margin-bottom: 14px;">
+            <strong style="color: var(--primary-deep);">🌿 Lauren's Cozy Tip:</strong> ${escapeHtml(recipe.laurenTip)}
+          </div>
+
+          <h3 class="sheet-subhead">
+            <span>Ingredients</span>
+            <span style="font-size:0.74rem; font-family:var(--font-body); color:var(--ink-muted); font-weight:700;">${recipe.ingredients.length} items</span>
+          </h3>
+          <ul class="ing-list">
+            ${recipe.ingredients.map((ing) => `
+              <li class="ing-row">
+                <span>${escapeHtml(ing.item)}</span>
+                <span class="ing-amount">${escapeHtml(ing.amount)}</span>
+              </li>
+            `).join('')}
+          </ul>
+
+          <h3 class="sheet-subhead">
+            <span>How to Make It</span>
+            <span style="font-size:0.74rem; font-family:var(--font-body); color:var(--ink-muted); font-weight:700;">${recipe.steps.length} easy steps</span>
+          </h3>
+          <ol class="steps-list">
+            ${recipe.steps.map((s, idx) => `
+              <li class="step-card">
+                <span class="step-num">${idx + 1}</span>
+                <div>
+                  <div class="step-title-line">
+                    <span class="step-title">${escapeHtml(s.title)}</span>
+                    <span class="step-role">${escapeHtml(s.role)}</span>
+                  </div>
+                  <p class="step-desc">${escapeHtml(s.text)}</p>
+                </div>
+              </li>
+            `).join('')}
+          </ol>
+        `;
+
+        const footer = document.getElementById('recipe-dialog-footer');
+        footer.innerHTML = `
+          <div class="day-picker-bar" role="group" aria-label="Assign to day">
+            ${DAYS.map((d) => `
+              <button type="button" class="day-chip-sm ${slot === d ? 'selected' : ''}" data-assign-day="${d}">
+                ${d}
+              </button>
+            `).join('')}
+          </div>
+          <button type="button" class="${added ? 'btn-secondary' : 'btn-primary'}" id="sheet-toggle-box-btn">
+            ${added ? '✓ In Box (Remove)' : '+ Add to Box'}
+          </button>
+        `;
+      }
+
+      /* =========================================================================
+         8. MY BOX DRAWER (<dialog>)
+      ========================================================================= */
+      function openBoxDrawer() {
+        renderBoxDrawerContent();
+        const dialog = document.getElementById('box-dialog');
+        if (!dialog.open) dialog.showModal();
+      }
+
+      function renderBoxDrawerContent() {
+        const body = document.getElementById('box-dialog-body');
+        const plannedEntries = [];
+        DAYS.forEach((day) => {
+          const id = state.weeklySlots[day];
+          if (id) {
+            const r = getRecipeById(id);
+            if (r) plannedEntries.push({ day, recipe: r });
+          }
+        });
+        state.extraBoxIds.forEach((id) => {
+          const r = getRecipeById(id);
+          if (r) plannedEntries.push({ day: 'Extra', recipe: r });
+        });
+
+        const mealsHtml = plannedEntries.length === 0
+          ? `<div style="padding: 16px; border-radius: 16px; background: var(--bg); border: 1.5px dashed var(--border-strong); text-align: center; font-size: 0.84rem; color: var(--ink-muted); margin-bottom: 16px;">
+               Your Box is empty! Add cozy dishes from Lauren's Menu to fill Mon–Thu.
+             </div>`
+          : `<div class="box-dish-list">
+              ${plannedEntries.map(({ day, recipe }) => `
+                <div class="box-dish-item">
+                  <span class="box-dish-day">${day}</span>
+                  <button type="button" class="box-dish-title" style="text-align:left;" data-box-open-recipe="${recipe.id}">${escapeHtml(recipe.title)}</button>
+                  <button type="button" class="day-remove-btn" data-box-remove="${recipe.id}" aria-label="Remove ${escapeHtml(recipe.shortTitle)}">✕</button>
+                </div>
+              `).join('')}
+            </div>`;
+
+        const staplesHtml = STAPLES.map((s) => {
+          const on = state.stapleIds.has(s.id);
+          return `
+            <button type="button" class="staple-toggle" data-staple="${s.id}" aria-pressed="${on}">
+              <span class="staple-left">
+                <span>
+                  <span class="staple-name">${escapeHtml(s.item)}</span>
+                  <span class="staple-sub">${escapeHtml(s.amount)} · ${escapeHtml(s.note)}</span>
+                </span>
+              </span>
+              <span class="staple-check" aria-hidden="true">✓</span>
+            </button>
+          `;
+        }).join('');
+
+        body.innerHTML = `
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px;">
+            <h3 class="sheet-subhead" style="margin:0;">Selected Dinners &amp; Bowls</h3>
+            <span class="section-meta">${plannedEntries.length} selected</span>
+          </div>
+          ${mealsHtml}
+
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:9px;">
+            <h3 class="sheet-subhead" style="margin:0;">Cocojune, A2 &amp; ButcherBox Staples</h3>
+            <span class="section-meta">${state.stapleIds.size} included</span>
+          </div>
+          <div class="staples-grid">${staplesHtml}</div>
+
+          <label for="box-love-note" class="sheet-subhead" style="margin: 6px 0 7px; display:block;">Note for Tannen</label>
+          <textarea id="box-love-note" class="love-note-textarea" placeholder="Add a craving note for Tannen...">${escapeHtml(state.loveNote)}</textarea>
+        `;
+      }
+
+      /* =========================================================================
+         9. TANNEN'S KITCHEN & AGGREGATED GROCERY CHECKLIST
+      ========================================================================= */
+      function buildGroceryItems() {
+        const map = new Map();
+        const addItem = (name, amount, aisle, source) => {
+          const key = `${aisle}::${name.toLowerCase().trim()}`;
+          if (!map.has(key)) {
+            map.set(key, { key, name, amounts: [amount], aisle, sources: [source] });
+          } else {
+            const entry = map.get(key);
+            if (!entry.amounts.includes(amount)) entry.amounts.push(amount);
+            if (!entry.sources.includes(source)) entry.sources.push(source);
+          }
+        };
+
+        getAllBoxRecipeIds().forEach((id) => {
+          const r = getRecipeById(id);
+          if (!r) return;
+          r.ingredients.forEach((ing) => addItem(ing.item, ing.amount, ing.aisle, r.shortTitle));
+        });
+
+        STAPLES.forEach((s) => {
+          if (state.stapleIds.has(s.id)) {
+            addItem(s.item, s.amount, s.aisle, 'Lauren Staple');
+          }
+        });
+
+        state.customGroceries.forEach((c) => {
+          addItem(c.name, 'Custom', 'Extra Requests', 'Added by Tannen');
+        });
+
+        return Array.from(map.values());
+      }
+
+      function renderKitchenView() {
+        const statusText = document.getElementById('kitchen-status-text');
+        statusText.textContent = state.sentToTannenAt
+          ? `Sent by Lauren · ${state.sentToTannenAt}`
+          : "Live from Lauren's Caravan";
+
+        document.getElementById('kitchen-love-note').textContent =
+          state.loveNote.trim() ? `“${state.loveNote.trim()}”` : '“Whatever feels easiest tonight, love you!”';
+
+        const lineup = document.getElementById('kitchen-lineup');
+        const entries = [];
+        DAYS.forEach((day) => {
+          if (state.weeklySlots[day]) {
+            const r = getRecipeById(state.weeklySlots[day]);
+            if (r) entries.push({ day, recipe: r });
+          }
+        });
+        state.extraBoxIds.forEach((id) => {
+          const r = getRecipeById(id);
+          if (r) entries.push({ day: 'Extra', recipe: r });
+        });
+
+        if (entries.length === 0) {
+          lineup.innerHTML = `
+            <div style="padding: 14px; border-radius: 14px; background: rgba(255,253,242,0.12); font-size: 0.84rem;">
+              No meals queued yet — Lauren can tap + Box on any dish in the Garden!
+            </div>
+          `;
+        } else {
+          lineup.innerHTML = entries.map(({ day, recipe }) => `
+            <button type="button" class="kitchen-meal-row" data-open-recipe="${recipe.id}">
+              <span class="kitchen-meal-day">${day}</span>
+              <span class="kitchen-meal-info">
+                <span class="kitchen-meal-title" style="display:block;">${escapeHtml(recipe.title)}</span>
+                <span class="kitchen-meal-meta">${recipe.timeMin}m · ${escapeHtml(recipe.mood)} · ${escapeHtml(recipe.nutrientTag)}</span>
+              </span>
+              <span class="kitchen-cook-arrow">Cook →</span>
+            </button>
+          `).join('');
+        }
+
+        // Render grouped grocery checklist
+        const items = buildGroceryItems();
+        const checkedCount = items.filter((i) => state.checkedGroceries.has(i.key)).length;
+        const pct = items.length > 0 ? Math.round((checkedCount / items.length) * 100) : 0;
+
+        document.getElementById('grocery-progress-text').textContent =
+          `${checkedCount} of ${items.length} items checked (${pct}%)`;
+        document.getElementById('grocery-progress-fill').style.width = `${pct}%`;
+
+        const aisleOrder = ['ButcherBox & Meat', 'Dairy & Eggs', 'Produce', 'Pantry & Broth', 'Extra Requests'];
+        const grouped = new Map();
+        aisleOrder.forEach((a) => grouped.set(a, []));
+        items.forEach((item) => {
+          if (!grouped.has(item.aisle)) grouped.set(item.aisle, []);
+          grouped.get(item.aisle).push(item);
+        });
+
+        const groupsEl = document.getElementById('grocery-groups');
+        if (items.length === 0) {
+          groupsEl.innerHTML = `<p style="font-size: 0.84rem; color: var(--ink-muted);">Add dishes or staples to generate Tannen's shopping list.</p>`;
+          return;
+        }
+
+        groupsEl.innerHTML = Array.from(grouped.entries())
+          .filter(([, arr]) => arr.length > 0)
+          .map(([aisle, arr]) => `
+            <div class="aisle-group">
+              <div class="aisle-heading">
+                <span>${escapeHtml(aisle)}</span>
+                <span>${arr.filter((i) => state.checkedGroceries.has(i.key)).length}/${arr.length}</span>
+              </div>
+              <ul class="grocery-list">
+                ${arr.map((it) => {
+                  const checked = state.checkedGroceries.has(it.key);
+                  return `
+                    <li>
+                      <button type="button" class="grocery-item ${checked ? 'checked' : ''}" data-grocery-key="${escapeHtml(it.key)}" aria-pressed="${checked}" style="width:100%; text-align:left;">
+                        <span class="grocery-check" aria-hidden="true">${checked ? '✓' : ''}</span>
+                        <span class="grocery-item-text">
+                          <span class="grocery-item-name">${escapeHtml(it.name)}</span>
+                          <span class="grocery-item-sub">${escapeHtml(it.amounts.join(' + '))} · ${escapeHtml(it.sources.slice(0, 2).join(', '))}${it.sources.length > 2 ? ` +${it.sources.length - 2}` : ''}</span>
+                        </span>
+                      </button>
+                    </li>
+                  `;
+                }).join('')}
+              </ul>
+            </div>
+          `).join('');
+      }
+
+      function renderViewMode() {
+        const isTannen = state.view === 'tannen';
+        document.getElementById('garden-view').classList.toggle('hidden', isTannen);
+        document.getElementById('kitchen-view').classList.toggle('active', isTannen);
+        document.getElementById('mode-lauren').setAttribute('aria-pressed', String(!isTannen));
+        document.getElementById('mode-tannen').setAttribute('aria-pressed', String(isTannen));
+        document.getElementById('tab-garden').classList.toggle('active', !isTannen);
+        document.getElementById('tab-tannen').classList.toggle('active', isTannen);
+      }
+
+      function renderAll() {
+        renderViewMode();
+        renderCountsAndGardenGrowth();
+        renderPlannerStrip();
+        renderFilters();
+        renderRecipeGrid();
+        renderRitualCard();
+        renderKitchenView();
+        if (document.getElementById('recipe-dialog').open && state.activeRecipeId) {
+          renderRecipeSheetContent();
+        }
+        if (document.getElementById('box-dialog').open) {
+          renderBoxDrawerContent();
+        }
+      }
+
+      /* =========================================================================
+         10. EVENT WIRING
+      ========================================================================= */
+      // Top mode switch + mobile tabs
+      function switchView(nextView) {
+        state.view = nextView;
+        renderViewMode();
+        if (nextView === 'tannen') renderKitchenView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.getElementById('mode-lauren').addEventListener('click', () => switchView('lauren'));
+      document.getElementById('mode-tannen').addEventListener('click', () => switchView('tannen'));
+      document.getElementById('tab-garden').addEventListener('click', () => switchView('lauren'));
+      document.getElementById('tab-tannen').addEventListener('click', () => switchView('tannen'));
+      document.getElementById('kitchen-back-btn').addEventListener('click', () => switchView('lauren'));
+
+      // Box drawer triggers
+      document.getElementById('header-box-btn').addEventListener('click', openBoxDrawer);
+      document.getElementById('tab-box').addEventListener('click', openBoxDrawer);
+      document.getElementById('open-box-from-planner').addEventListener('click', openBoxDrawer);
+      document.getElementById('kitchen-open-box-btn').addEventListener('click', openBoxDrawer);
+
+      // Tea Crew garden animal clicks
+      document.querySelectorAll('.garden-critter').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const animal = btn.dataset.animal;
+          state.activeAnimal = state.activeAnimal === animal ? null : animal;
+          renderRitualCard();
+        });
+      });
+
+      document.getElementById('disco-stop-pill').addEventListener('click', () => {
+        state.discoMode = false;
+        renderRitualCard();
+        showToast('🌿 Back to peaceful garden mode');
+      });
+
+      // Ritual card interactive actions
+      document.getElementById('ritual-card').addEventListener('click', (e) => {
+        if (e.target.closest('#ritual-close-btn')) {
+          state.activeAnimal = null;
+          renderRitualCard();
+          return;
+        }
+        const cupBtn = e.target.closest('[data-cup]');
+        if (cupBtn) {
+          const n = Number(cupBtn.dataset.cup);
+          state.hydrationCups = state.hydrationCups === n ? n - 1 : n;
+          renderRitualCard();
+          if (state.hydrationCups === 4) {
+            showToast('💧 Platypus cheers! All 4 hydration cups complete!');
+          }
+          return;
+        }
+        const actionBtn = e.target.closest('[data-ritual-action]');
+        if (!actionBtn) return;
+        const action = actionBtn.dataset.ritualAction;
+
+        if (action === 'filter-creamy') {
+          state.activeMood = 'Creamy';
+          state.activeDietary.clear();
+          renderAll();
+          document.getElementById('menu-heading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          showToast('🦥 Filtered to Slow Creamy Comfort!');
+        } else if (action === 'open-ribeye') {
+          openRecipeSheet('butcherbox-ribeye');
+        } else if (action === 'open-mac') {
+          openRecipeSheet('velvety-mac-cheese');
+        } else if (action === 'add-mac') {
+          addRecipeToBox('velvety-mac-cheese');
+        } else if (action === 'filter-brothy') {
+          state.activeMood = 'Brothy';
+          state.activeDietary.clear();
+          renderAll();
+          document.getElementById('menu-heading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          showToast('🩷 Filtered to Brothy & Soothing picks!');
+        } else if (action === 'open-broth') {
+          openRecipeSheet('golden-sipping-broth');
+        } else if (action === 'next-wisdom') {
+          state.wisdomIdx = (state.wisdomIdx + 1) % BOOK_WISDOM_CARDS.length;
+          renderRitualCard();
+        } else if (action === 'filter-choline') {
+          state.activeMood = 'All';
+          state.activeDietary = new Set(['highCholine']);
+          document.getElementById('dietary-disclosure').open = true;
+          renderAll();
+          document.getElementById('menu-heading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          showToast('🦉 Highlighting high-choline egg favorites!');
+        } else if (action === 'surprise-add') {
+          const unpicked = RECIPES.filter((r) => !isInBox(r.id));
+          if (unpicked.length === 0) {
+            showToast('🦛 Every single dish is already in your Box!');
+          } else {
+            const pick = unpicked[Math.floor(Math.random() * unpicked.length)];
+            addRecipeToBox(pick.id);
+          }
+        } else if (action === 'toggle-disco') {
+          state.discoMode = !state.discoMode;
+          renderRitualCard();
+          showToast(state.discoMode ? '🪩 DJ Hippo Mini Disco activated!' : '🌿 Garden calm restored');
+        }
+      });
+
+      // Weekly Planner Strip interactions
+      document.getElementById('planner-strip').addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('[data-remove-day]');
+        if (removeBtn) {
+          e.stopPropagation();
+          const day = removeBtn.dataset.removeDay;
+          const id = state.weeklySlots[day];
+          if (id) removeRecipeFromBox(id);
+          return;
+        }
+        const openEl = e.target.closest('[data-open-recipe]');
+        if (openEl) {
+          openRecipeSheet(openEl.dataset.openRecipe);
+          return;
+        }
+        const emptyEl = e.target.closest('[data-empty-day]');
+        if (emptyEl) {
+          document.getElementById('menu-heading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          showToast(`Tap + Box on any dish to fill ${emptyEl.dataset.emptyDay}!`);
+        }
+      });
+
+      document.getElementById('planner-strip').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const openEl = e.target.closest('[data-open-recipe]');
+          if (openEl && !e.target.closest('[data-remove-day]')) {
+            e.preventDefault();
+            openRecipeSheet(openEl.dataset.openRecipe);
+          }
+        }
+      });
+
+      // Mood & Dietary Filters
+      document.getElementById('mood-chips-rail').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-mood]');
+        if (!chip) return;
+        state.activeMood = chip.dataset.mood;
+        renderFilters();
+        renderRecipeGrid();
+      });
+
+      document.getElementById('dietary-pills-wrap').addEventListener('click', (e) => {
+        const pill = e.target.closest('[data-diet]');
+        if (!pill) return;
+        const flag = pill.dataset.diet;
+        if (state.activeDietary.has(flag)) state.activeDietary.delete(flag);
+        else state.activeDietary.add(flag);
+        renderFilters();
+        renderRecipeGrid();
+      });
+
+      // Recipe Grid interactions
+      document.getElementById('recipe-grid').addEventListener('click', (e) => {
+        if (e.target.closest('#reset-filters-btn')) {
+          state.activeMood = 'All';
+          state.activeDietary.clear();
+          renderFilters();
+          renderRecipeGrid();
+          return;
+        }
+        const toggleBtn = e.target.closest('[data-toggle-box]');
+        if (toggleBtn) {
+          e.stopPropagation();
+          toggleRecipeInBox(toggleBtn.dataset.toggleBox);
+          return;
+        }
+        const tile = e.target.closest('[data-open-recipe]');
+        if (tile) {
+          openRecipeSheet(tile.dataset.openRecipe);
+        }
+      });
+
+      document.getElementById('recipe-grid').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const tile = e.target.closest('[data-open-recipe]');
+          if (tile && !e.target.closest('button')) {
+            e.preventDefault();
+            openRecipeSheet(tile.dataset.openRecipe);
+          }
+        }
+      });
+
+      // Recipe Sheet Dialog interactions
+      const recipeDialog = document.getElementById('recipe-dialog');
+      document.getElementById('recipe-dialog-close').addEventListener('click', () => recipeDialog.close());
+      recipeDialog.addEventListener('click', (e) => {
+        if (e.target === recipeDialog) recipeDialog.close();
+      });
+
+      document.getElementById('recipe-dialog-footer').addEventListener('click', (e) => {
+        const dayBtn = e.target.closest('[data-assign-day]');
+        if (dayBtn && state.activeRecipeId) {
+          const targetDay = dayBtn.dataset.assignDay;
+          if (isInBox(state.activeRecipeId)) {
+            moveRecipeToDay(state.activeRecipeId, targetDay);
+          } else {
+            addRecipeToBox(state.activeRecipeId, targetDay);
+          }
+          return;
+        }
+        if (e.target.closest('#sheet-toggle-box-btn') && state.activeRecipeId) {
+          toggleRecipeInBox(state.activeRecipeId);
+        }
+      });
+
+      // Box Drawer Dialog interactions
+      const boxDialog = document.getElementById('box-dialog');
+      document.getElementById('box-dialog-close').addEventListener('click', () => boxDialog.close());
+      boxDialog.addEventListener('click', (e) => {
+        if (e.target === boxDialog) boxDialog.close();
+      });
+
+      document.getElementById('box-dialog-body').addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('[data-box-remove]');
+        if (removeBtn) {
+          removeRecipeFromBox(removeBtn.dataset.boxRemove);
+          return;
+        }
+        const openBtn = e.target.closest('[data-box-open-recipe]');
+        if (openBtn) {
+          boxDialog.close();
+          openRecipeSheet(openBtn.dataset.boxOpenRecipe);
+          return;
+        }
+        const stapleBtn = e.target.closest('[data-staple]');
+        if (stapleBtn) {
+          const sid = stapleBtn.dataset.staple;
+          if (state.stapleIds.has(sid)) state.stapleIds.delete(sid);
+          else state.stapleIds.add(sid);
+          renderBoxDrawerContent();
+          renderKitchenView();
+        }
+      });
+
+      document.getElementById('box-dialog-body').addEventListener('input', (e) => {
+        if (e.target.id === 'box-love-note') {
+          state.loveNote = e.target.value;
+        }
+      });
+
+      document.getElementById('box-clear-btn').addEventListener('click', () => {
+        DAYS.forEach((d) => { state.weeklySlots[d] = null; });
+        state.extraBoxIds = [];
+        showToast('Cleared meal slots — staples kept safe!');
+        renderAll();
+      });
+
+      document.getElementById('send-to-tannen-btn').addEventListener('click', () => {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        state.sentToTannenAt = `Today at ${timeStr}`;
+        boxDialog.close();
+        state.view = 'tannen';
+        renderAll();
+        showToast('💛 Sent to Tannen’s Kitchen with grocery list!');
+      });
+
+      // Tannen's Kitchen interactions
+      document.getElementById('kitchen-lineup').addEventListener('click', (e) => {
+        const row = e.target.closest('[data-open-recipe]');
+        if (row) openRecipeSheet(row.dataset.openRecipe);
+      });
+
+      document.getElementById('grocery-groups').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-grocery-key]');
+        if (!btn) return;
+        const key = btn.dataset.groceryKey;
+        if (state.checkedGroceries.has(key)) state.checkedGroceries.delete(key);
+        else state.checkedGroceries.add(key);
+        renderKitchenView();
+      });
+
+      document.getElementById('custom-grocery-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('custom-grocery-input');
+        const val = input.value.trim();
+        if (!val) return;
+        state.customGroceries.push({ id: `c-${Date.now()}`, name: val });
+        input.value = '';
+        renderKitchenView();
+        showToast(`Added "${val}" to grocery list`);
+      });
+
+      document.getElementById('copy-grocery-btn').addEventListener('click', async () => {
+        const items = buildGroceryItems();
+        const lines = [
+          '🌿 BumpBox — Pistachio Caravan Grocery List',
+          ...items.map((i) => `${state.checkedGroceries.has(i.key) ? '[x]' : '[ ]'} ${i.name} (${i.amounts.join(' + ')})`)
+        ];
+        const text = lines.join('\n');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast('📋 Grocery list copied for Tannen!');
+          } else {
+            showToast('📋 Grocery list ready to share!');
+          }
+        } catch {
+          showToast('📋 Grocery list ready to share!');
+        }
+      });
+
+      /* =========================================================================
+         11. INITIAL BOOT
+      ========================================================================= */
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
